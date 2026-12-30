@@ -8,14 +8,10 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: publish-proxboard
-  cancel-in-progress: true
-
 jobs:
   publish:
     if: github.repository == 'OjciecGryzoniusz/ProxBoard' && github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
       contents: write
@@ -29,7 +25,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          read -r blob digest < .github/apk.sha
+          read -r blob digest filename < .github/apk.sha
           [[ "$blob" =~ ^[a-f0-9]{40}$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
           gh api "repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq .content |
             python3 -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' > "$RUNNER_TEMP/ProxBoard.apk"
@@ -39,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           bash tools/check.sh
-          read -r blob digest < .github/apk.sha
+          read -r blob digest filename < .github/apk.sha
           apk="$RUNNER_TEMP/ProxBoard.apk"
           test "$(shasum -a 256 "$apk" | cut -d' ' -f1)" = "$digest"
           tools="$ANDROID_HOME/build-tools/35.0.0"
@@ -48,6 +44,7 @@ jobs:
           version=$(sed -n "s/^[ ]*versionName '\([^']*\)'$/\1/p" app/build.gradle)
           code=$(sed -n "s/^[ ]*versionCode \([0-9]*\)$/\1/p" app/build.gradle)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[0-9]+$ ]]
+          test "$filename" = "ProxBoard-$version.apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
           grep -Fq "package: name='space.calisil.proxboard' versionCode='$code' versionName='$version'" "$RUNNER_TEMP/badging"
           test -s docs/zmiany.md
