@@ -1,0 +1,12 @@
+<resources>
+    <style name="ProxTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#0C1119</item>
+        <item name="android:statusBarColor">#0C1119</item>
+        <item name="android:navigationBarColor">#0C1119</item>
+        <item name="android:colorAccent">#FFD053</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>
