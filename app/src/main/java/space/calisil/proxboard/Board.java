@@ -22,7 +22,7 @@ final class Board extends Ui {
     private Dialog overlay;
     private Details details;
     private LinearLayout menuOptions;
-    private ScrollView menuScroll;
+    private List<String> menuState;
     private boolean wide;
     private int columns;
     private LinearLayout nodes, summary, mobileGrid;
@@ -40,7 +40,7 @@ final class Board extends Ui {
 
     private void dismiss() {
         menuOptions=null;
-        menuScroll=null;
+        menuState=null;
         if (overlay!=null) overlay.dismiss();
         if (details!=null) details.dismiss();
     }
@@ -415,10 +415,13 @@ final class Board extends Ui {
         menu.setBackground(round(PANEL,18,BORDER));
         menu.addView(title("WYBIERZ WIDOK"));
         gap(menu,8);
-        menuScroll=new ScrollView(a);
+        ScrollView menuScroll=new ScrollView(a);
         menuOptions=col();
         menuScroll.addView(menuOptions);
-        add(menu,menuScroll,FILL,54,0);
+        // Keep the dialog anchored while it is open. New entries can scroll without
+        // moving the buttons or triggering a window resize on older Android builds.
+        int rows=Math.max(4,1+(data==null?0:data.nodes.size()));
+        add(menu,menuScroll,FILL,Math.min(Math.max(76,height()-275),rows*54),0);
         drawOptions();
         gap(menu,10);
         line(menu);
@@ -434,12 +437,17 @@ final class Board extends Ui {
     }
 
     private void drawOptions() {
+        List<String> state=new ArrayList<>();
+        state.add(selected);
+        if (data!=null) for (Cluster.Item node:data.nodes) {
+            state.add(node.node);
+            state.add(node.status);
+        }
+        if (state.equals(menuState)) return;
+        menuState=state;
         menuOptions.removeAllViews();
         option(menuOptions,null);
         if (data!=null) for (Cluster.Item n:data.nodes) option(menuOptions,n);
-        int contentHeight=54*(1+(data==null?0:data.nodes.size()));
-        menuScroll.getLayoutParams().height=dp(Math.min(Math.max(76,height()-275),contentHeight));
-        menuScroll.requestLayout();
     }
 
     private void option(LinearLayout l,Cluster.Item n) {

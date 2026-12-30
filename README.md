@@ -2,6 +2,10 @@
 
 Polski panel do monitorowania Proxmox VE na tablecie z Androidem 8.0 lub nowszym. Wersja testowa 0.1.0 korzysta z API HTTPS bez pośredniego serwera i nie wymaga tokenu API.
 
+![Widok klastra w ProxBoard na tablecie z Androidem 9](docs/panel.png)
+
+*Zrzut z emulatora 1280 × 800. Nazwy i odczyty pochodzą z symulatora API, a ikony z testowej pamięci podręcznej. Aplikacja nie zawiera przykładowego klastra.*
+
 ## Pierwsze połączenie
 
 1. Połącz tablet z siecią, w której działa panel Proxmox VE.
