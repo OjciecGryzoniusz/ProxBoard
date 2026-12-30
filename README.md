@@ -62,9 +62,17 @@ Druga komenda tworzy plik `build/local/ProxBoard-1.0.0.apk`. Numer i kod wersji 
 
 ## Publikacja wydania przez opiekuna projektu
 
-1. Zwiększ `versionCode` i `versionName` w `app/build.gradle`. Uzupełnij `release/notes.md` oraz odnośnik do wydania w README.
+1. Zwiększ `versionCode` i `versionName` w `app/build.gradle`. Uzupełnij `docs/zmiany.md` oraz odnośnik do wydania w README.
 2. Podpisz APK dotychczasowym kluczem projektu. Skrypt obsługuje zmienne środowiskowe `PROXBOARD_KEYSTORE` (bezwzględna ścieżka do magazynu z jednym kluczem) i `PROXBOARD_PASSWORD` (hasło magazynu i klucza). Przechowuj je poza repozytorium.
-3. Przetestuj aktualizację i skopiuj gotowy APK do `release/ProxBoard.apk`. Zmiana tego pliku na gałęzi `main` uruchamia GitHub Actions. Proces sprawdza testy, odcisk certyfikatu, identyfikator pakietu i wersję. Następnie tworzy wydanie `vX.Y.Z` z plikami `ProxBoard-X.Y.Z.apk` i `ProxBoard-X.Y.Z.apk.sha256`. Aplikacja rozpoznaje ten format i sprawdza adres pobierania w repozytorium projektu.
+3. Przetestuj aktualizację. Użyj GitHub CLI z dostępem do repozytorium i uruchom poniższe polecenia w katalogu projektu. Wskaż bieżący podpisany plik APK. Na gałęzi z kodem zapiszesz wyłącznie identyfikator pliku i sumę kontrolną. Klucz oraz hasło pozostają na komputerze.
+
+```sh
+apk=build/local/ProxBoard-1.0.0.apk
+blob=$(base64 < "$apk" | tr -d '\n' | gh api repos/OjciecGryzoniusz/ProxBoard/git/blobs -f encoding=base64 -F content=@- --jq .sha)
+test -n "$blob" && printf '%s %s\n' "$blob" "$(shasum -a 256 "$apk" | cut -d' ' -f1)" > .github/apk.sha
+```
+
+Po zapisaniu zmian w kodzie i w `.github/apk.sha` na gałęzi `main` GitHub Actions pobierze wskazany pakiet, uruchomi testy i sprawdzi sumę, podpis, identyfikator aplikacji oraz wersję. W zakładce **Releases** pojawi się wydanie `vX.Y.Z` z plikami `ProxBoard-X.Y.Z.apk` i `ProxBoard-X.Y.Z.apk.sha256`. Aplikacja rozpoznaje ten format i sprawdza adres pobierania w repozytorium projektu.
 
 ## Testy bez prawdziwego klastra
 

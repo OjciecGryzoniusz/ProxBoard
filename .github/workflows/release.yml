@@ -2,7 +2,7 @@ name: Publish signed ProxBoard APK
 on:
   push:
     branches: [main]
-    paths: ['release/ProxBoard.apk']
+    paths: ['.github/apk.sha']
   workflow_dispatch:
 
 permissions:
@@ -10,12 +10,12 @@ permissions:
 
 concurrency:
   group: publish-proxboard
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   publish:
     if: github.repository == 'OjciecGryzoniusz/ProxBoard' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     timeout-minutes: 8
     permissions:
       contents: write
@@ -23,13 +23,26 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Check logic and verify the signed Android package
+      - name: Fetch signed package without adding it to the source tree
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          read -r blob digest < .github/apk.sha
+          [[ "$blob" =~ ^[a-f0-9]{40}$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq .content |
+            python3 -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' > "$RUNNER_TEMP/ProxBoard.apk"
+          test "$(git hash-object "$RUNNER_TEMP/ProxBoard.apk")" = "$blob"
+      - name: Verify package identity, signature, version and tests
         shell: bash
         run: |
           set -euo pipefail
           bash tools/check.sh
-          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          apk=release/ProxBoard.apk
+          read -r blob digest < .github/apk.sha
+          apk="$RUNNER_TEMP/ProxBoard.apk"
+          test "$(shasum -a 256 "$apk" | cut -d' ' -f1)" = "$digest"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
           "$tools/apksigner" verify --min-sdk-version 26 --print-certs "$apk" > "$RUNNER_TEMP/cert"
           grep -Fxq 'Signer #1 certificate SHA-256 digest: 0f39bb603a705e199d1fffda11b803061dad25d1d7a9780ef0585be64bb1d04c' "$RUNNER_TEMP/cert"
           version=$(sed -n "s/^[ ]*versionName '\([^']*\)'$/\1/p" app/build.gradle)
@@ -37,15 +50,21 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[0-9]+$ ]]
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
           grep -Fq "package: name='space.calisil.proxboard' versionCode='$code' versionName='$version'" "$RUNNER_TEMP/badging"
-          test -s release/notes.md
+          test -s docs/zmiany.md
           cp "$apk" "ProxBoard-$version.apk"
-          sha256sum "ProxBoard-$version.apk" > "ProxBoard-$version.apk.sha256"
+          shasum -a 256 "ProxBoard-$version.apk" > "ProxBoard-$version.apk.sha256"
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Publish new release with APK and checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "ProxBoard-$VERSION.apk*" --dir "$RUNNER_TEMP/existing"
+            cmp "ProxBoard-$VERSION.apk" "$RUNNER_TEMP/existing/ProxBoard-$VERSION.apk"
+            cmp "ProxBoard-$VERSION.apk.sha256" "$RUNNER_TEMP/existing/ProxBoard-$VERSION.apk.sha256"
+            exit 0
+          fi
           gh release create "v$VERSION" "ProxBoard-$VERSION.apk" "ProxBoard-$VERSION.apk.sha256" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "ProxBoard $VERSION" --notes-file release/notes.md
+            --title "ProxBoard $VERSION" --notes-file docs/zmiany.md
