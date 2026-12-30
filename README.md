@@ -1,6 +1,6 @@
 # ProxBoard
 
-Polski panel do monitorowania Proxmox VE na tablecie z Androidem 8.0 lub nowszym. Wersja testowa 0.1.0 korzysta z API HTTPS bez pośredniego serwera i nie wymaga tokenu API.
+Polski panel do monitorowania Proxmox VE na urządzeniu z Androidem 8.0 lub nowszym. 
 
 ![Widok klastra w ProxBoard na tablecie z Androidem 9](docs/panel.png)
 
