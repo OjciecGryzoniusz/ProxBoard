@@ -16,6 +16,7 @@ public final class MainActivity extends Activity {
     final ExecutorService detail = Executors.newFixedThreadPool(3);
     SharedPreferences prefs;
     Icons icons;
+    Updates updates;
     private Login login;
     private Board board;
     private boolean visible, loading;
@@ -26,7 +27,13 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("board", MODE_PRIVATE);
         icons = new Icons(getApplicationContext());
+        updates = new Updates(this);
         login = new Login(this, null);
+    }
+
+    void updateLabels() {
+        if (login != null) login.updateLabels();
+        if (board != null) board.updateLabels();
     }
 
     private void systemBars(boolean full) {
@@ -61,6 +68,7 @@ public final class MainActivity extends Activity {
 
     void logout(String error) {
         main.removeCallbacks(tick);
+        updates.dismiss();
         if (board != null) board.close();
         board = null;
         loading = false;
@@ -117,9 +125,10 @@ public final class MainActivity extends Activity {
         });
     }
 
-    @Override protected void onStart() { super.onStart(); visible=true; refresh(); }
-    @Override protected void onStop() { visible=false; main.removeCallbacks(tick); super.onStop(); }
+    @Override protected void onStart() { super.onStart(); visible=true; updates.resume(); refresh(); }
+    @Override protected void onStop() { visible=false; updates.pause(); main.removeCallbacks(tick); super.onStop(); }
     @Override protected void onDestroy() {
+        updates.close();
         if (login != null) login.close();
         if (board != null) board.close();
         main.removeCallbacksAndMessages(null);
@@ -130,6 +139,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
+        updates.dismiss();
         if (board != null) board.layout();
         else if (login != null) login.layout();
     }

@@ -1,6 +1,8 @@
 # ProxBoard
 
-Polski panel do monitorowania Proxmox VE na urządzeniu z Androidem 8.0 lub nowszym. 
+Polski panel do monitorowania Proxmox VE na urządzeniu z Androidem 8.0 lub nowszym.
+
+**[Pobierz ProxBoard 1.0.0 na Androida](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v1.0.0/ProxBoard-1.0.0.apk)** · [Wszystkie wydania i sumy kontrolne](https://github.com/OjciecGryzoniusz/ProxBoard/releases)
 
 ![Widok klastra w ProxBoard na tablecie z Androidem 9](docs/panel.png)
 
@@ -8,7 +10,7 @@ Polski panel do monitorowania Proxmox VE na urządzeniu z Androidem 8.0 lub nows
 
 ## Pierwsze połączenie
 
-1. Połącz urzadzenie z siecią, w której działa panel Proxmox VE.
+1. Połącz urządzenie z siecią, w której działa panel Proxmox VE.
 2. Wpisz adres panelu i wybierz **Połącz**. Samo IP, np. `192.0.2.10`, oznacza port 8006. Dla domeny za reverse proxy podaj np. `https://pve.example.org`. Bezpośrednie połączenie z PVE po domenie zwykle wymaga dopisania `:8006`. Pełny adres HTTPS zachowuje port jak w przeglądarce.
 3. Jeżeli Android nie ufa certyfikatowi, porównaj **cały odcisk SHA-256** z odciskiem z zaufanej konsoli serwera lub panelu certyfikatów. Przy rozbieżności anuluj połączenie. ProxBoard zapisuje potwierdzony odcisk tylko dla danej nazwy lub IP i portu. Po wymianie certyfikatu zweryfikuj nowy odcisk przed usunięciem starego.
 4. Podaj login i hasło. Wybierz domenę logowania pobraną z serwera albo użyj pełnego loginu, np. `monitor@pve`. Pełny login ma pierwszeństwo. Aplikacja obsługuje drugi krok TOTP. Logowanie przez przeglądarkowy SSO i klucze WebAuthn nie jest obsługiwane.
@@ -24,6 +26,14 @@ Do monitorowania najlepiej użyć osobnego konta z uprawnieniami odczytu. Widocz
 - Przy VM kafelek pokazuje pojemność dysku startowego. Zużycie systemów plików w zakładce **Dyski** zależy od działającego QEMU Guest Agent i dostępnych danych. Przy CT pasek pokazuje główny system plików. Dodatkowe punkty montowania mogą nie raportować wolnego miejsca.
 - Dla węzła sekcja magazynów pokazuje wykorzystanie i wolne miejsce. Nośniki fizyczne są osobną listą z modelem, pojemnością i stanem, o ile serwer udostępnia te dane.
 - W ustawieniach można wybrać odświeżanie co 5, 10, 20, 30 lub 60 sekund, pełny ekran, blokadę wygaszania, ikony usług oraz ukrycie zatrzymanych VM i CT. Po przejściu do tła pobieranie cykliczne jest wstrzymywane.
+
+## Aktualizacje
+
+1. Otwórz **Aktualizacje** na ekranie połączenia lub w menu ☰ w lewym dolnym rogu panelu. Do sprawdzenia wersji potrzebny jest internet. Możesz to zrobić bez logowania do PVE.
+2. Sprawdź aktualną i najnowszą wersję oraz opis zmian. Przez pięć minut aplikacja może korzystać z ostatniego odczytu. Przycisk **Sprawdź teraz** wymusza ponowne pobranie danych.
+3. Gdy pojawi się nowsze stabilne wydanie, wybierz **Pobierz APK**. Otwórz plik pobrany w przeglądarce i potwierdź aktualizację w Androidzie. Wersję 0.1.0 z poprzedniego testu można uaktualnić ręcznie plikiem z linku powyżej.
+
+Opcja **Sprawdzaj raz dziennie** jest domyślnie wyłączona. Działa, gdy aplikacja jest na ekranie. Po błędzie sprawdzanie może zostać ponowione po godzinie. O nowym wydaniu informuje oznaczenie przy menu. ProxBoard wysyła zapytanie do publicznego API GitHuba bez danych logowania i adresu Proxmoxa. Ostatni pomyślny odczyt jest zapisywany na urządzeniu. Brak internetu nie blokuje monitorowania sieci lokalnej.
 
 ## Dane i prywatność
 
@@ -48,11 +58,17 @@ bash tools/check.sh
 bash tools/build-apk.sh
 ```
 
-Druga komenda tworzy podpisaną wersję testową w `build/local/ProxBoard-0.1.0.apk`. Skrypt generuje osobny klucz testowy w katalogu użytkownika. Android akceptuje aktualizację tylko z tym samym podpisem. Do wydań dystrybucyjnych użyj własnego stałego klucza przechowywanego poza repozytorium.
+Druga komenda tworzy plik `build/local/ProxBoard-1.0.0.apk`. Numer i kod wersji pobiera z `app/build.gradle`. Domyślnie skrypt tworzy lokalny klucz do testów. Własny build z innym podpisem będzie wymagał odinstalowania oficjalnej aplikacji.
+
+## Publikacja wydania przez opiekuna projektu
+
+1. Zwiększ `versionCode` i `versionName` w `app/build.gradle`. Uzupełnij `release/notes.md` oraz odnośnik do wydania w README.
+2. Podpisz APK dotychczasowym kluczem projektu. Skrypt obsługuje zmienne środowiskowe `PROXBOARD_KEYSTORE` (bezwzględna ścieżka do magazynu z jednym kluczem) i `PROXBOARD_PASSWORD` (hasło magazynu i klucza). Przechowuj je poza repozytorium.
+3. Przetestuj aktualizację i skopiuj gotowy APK do `release/ProxBoard.apk`. Zmiana tego pliku na gałęzi `main` uruchamia GitHub Actions. Proces sprawdza testy, odcisk certyfikatu, identyfikator pakietu i wersję. Następnie tworzy wydanie `vX.Y.Z` z plikami `ProxBoard-X.Y.Z.apk` i `ProxBoard-X.Y.Z.apk.sha256`. Aplikacja rozpoznaje ten format i sprawdza adres pobierania w repozytorium projektu.
 
 ## Testy bez prawdziwego klastra
 
-`tools/check.sh` sprawdza adresy, domeny logowania, dopasowanie ikon, filtrowanie, agregację i formatowanie. Dodatkowo można uruchomić symulator API w Pythonie 3.9+ na komputerze z emulatorem lub urządzeniem testowym z ADB. Dane przykładowe są wyłącznie w narzędziach testowych poza aplikacją.
+`tools/check.sh` sprawdza m.in. porównywanie wersji, adresy APK, harmonogram aktualizacji, domeny logowania, dopasowanie ikon, filtrowanie, agregację i formatowanie. Dodatkowo można uruchomić symulator API w Pythonie 3.9+ na komputerze z emulatorem lub urządzeniem testowym z ADB. Dane przykładowe są wyłącznie w narzędziach testowych poza aplikacją.
 
 ```sh
 mkdir -p build

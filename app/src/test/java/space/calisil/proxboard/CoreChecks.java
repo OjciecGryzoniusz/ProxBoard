@@ -14,6 +14,32 @@ public final class CoreChecks {
             throw new AssertionError("Rejected URL expected: "+url);
         } catch (IllegalArgumentException ok) { n++; }
     }
+
+    static void releases() {
+        String apk="https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v1.10.0/ProxBoard-1.10.0.apk";
+        Release current=new Release("v1.10.0","",apk);
+        check(apk.equals(current.apk),"official release asset");
+        check(current.compareToInstalled("1.9.9")>0,"numeric minor");
+        check(current.compareToInstalled("1.10")==0,"missing patch");
+        check(current.compareToInstalled("1.10.1")<0,"do not downgrade");
+        check(current.compareToInstalled("2.0.0")<0,"numeric major");
+        check(new Release("1.0.12","",null).compareToInstalled("1.0.2")>0,"numeric patch");
+        check(new Release("v1.10.0","",null).apk==null,"release without APK");
+        for (String url:Arrays.asList(apk.replace("github.com","github.com.invalid"),
+                apk.replace("OjciecGryzoniusz","other"),apk.replace("v1.10.0","v1.9.0"),
+                apk+"?file=other",apk.replace("https:","http:"),apk+".exe"))
+            check(new Release("v1.10.0","",url).apk==null,"rejected APK source");
+        for (String tag:Arrays.asList("v1.1.0-beta","v1.1/../","v1..2","1.0.1.4","v1234567890.0.0","",null)) {
+            try {
+                new Release(tag,"",null);
+                throw new AssertionError("Invalid tag accepted: "+tag);
+            } catch (IllegalArgumentException ok) { n++; }
+        }
+        check(Release.due(10,0,100),"initial check");
+        check(!Release.due(109,10,100),"throttle repeated requests");
+        check(Release.due(110,10,100),"check due");
+        check(Release.due(2,10,100),"device clock rolled back");
+    }
     static Cluster.Item node(String name,long n,double cpu,String status) {
         return new Cluster.Item("node",name,name,-1,status,false,cpu,n,4,8,-1,-1,100);
     }
@@ -25,6 +51,7 @@ public final class CoreChecks {
     }
 
     public static void main(String[] args) {
+        releases();
         check(Address.normalize(" 10.1.2.3 ").equals("https://10.1.2.3:8006"),"IPv4");
         check(Address.normalize("cluster.test").equals("https://cluster.test"),"proxy");
         check(Address.normalize("https://cluster.test:9443/#v1:0:18").equals("https://cluster.test:9443"),"UI fragment");

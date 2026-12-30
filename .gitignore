@@ -4,6 +4,8 @@
 local.properties
 *.iml
 *.apk
+!/release/ProxBoard.apk
+*.apk.idsig
 *.aab
 *.jks
 *.keystore

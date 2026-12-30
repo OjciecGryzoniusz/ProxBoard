@@ -29,6 +29,7 @@ final class Board extends Ui {
     private GridView grid;
     private ImageView refresh;
     private TextView caption, freshness, message, count, filter, online, empty;
+    private TextView updateButton, updateBadge;
 
     Board(MainActivity host,PveClient client) {
         super(host);
@@ -41,6 +42,7 @@ final class Board extends Ui {
     private void dismiss() {
         menuOptions=null;
         menuState=null;
+        updateButton=null;
         if (overlay!=null) overlay.dismiss();
         if (details!=null) details.dismiss();
     }
@@ -119,6 +121,10 @@ final class Board extends Ui {
         gap(nav,12);
         filter=single(txt("",16,BG,true));
         grow(nav,filter);
+        updateBadge=pad(txt("NOWA WERSJA",10,GOLD,true),7,4);
+        updateBadge.setBackground(round(BG,8,0));
+        nav.addView(updateBadge);
+        updateLabels();
         add(nav,symbol(Art.CHEVRON,BG,null),18,18,0);
         LinearLayout footer=pad(col(),inset,wide?15:10);
         footer.setBackgroundColor(RAIL);
@@ -409,31 +415,47 @@ final class Board extends Ui {
         details=new Details(host,client,data,item);
     }
 
+    void updateLabels() {
+        updateBadge.setVisibility(host.updates.available()?View.VISIBLE:View.GONE);
+        if (updateButton!=null) host.updates.decorate(updateButton);
+    }
+
     void menu() {
         dismiss();
         LinearLayout menu=pad(col(),16,18);
         menu.setBackground(round(PANEL,18,BORDER));
         menu.addView(title("WYBIERZ WIDOK"));
         gap(menu,8);
-        ScrollView menuScroll=new ScrollView(a);
         menuOptions=col();
-        menuScroll.addView(menuOptions);
-        // Keep the dialog anchored while it is open. New entries can scroll without
-        // moving the buttons or triggering a window resize on older Android builds.
-        int rows=Math.max(4,1+(data==null?0:data.nodes.size()));
-        add(menu,menuScroll,FILL,Math.min(Math.max(76,height()-275),rows*54),0);
+        boolean compact=height()<435;
+        if (compact) menu.addView(menuOptions);
+        else {
+            ScrollView menuScroll=new ScrollView(a);
+            menuScroll.addView(menuOptions);
+            // Reserve room for live node changes without moving the other controls.
+            int rows=Math.max(4,1+(data==null?0:data.nodes.size()));
+            add(menu,menuScroll,FILL,Math.min(height()-330,rows*54),0);
+        }
         drawOptions();
         gap(menu,10);
         line(menu);
         gap(menu,10);
         menu.addView(button("Ustawienia",false,this::settings));
         gap(menu,8);
+        updateButton=button("",false,() -> { dismiss(); host.updates.open(); });
+        updateLabels();
+        menu.addView(updateButton);
+        gap(menu,8);
         TextView exit=button("Wyloguj się",false,() -> host.logout(null));
         exit.setTextColor(RED);
         menu.addView(exit);
         gap(menu,10);
         menu.addView(single(small(client.origin)));
-        overlay=dialog(menu,335,AUTO,true);
+        if (compact) {
+            ScrollView scroll=new ScrollView(a);
+            scroll.addView(menu);
+            overlay=dialog(scroll,335,AUTO,true);
+        } else overlay=dialog(menu,335,AUTO,true);
     }
 
     private void drawOptions() {

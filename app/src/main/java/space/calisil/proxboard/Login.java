@@ -17,7 +17,7 @@ final class Login extends Ui {
     private PveClient api;
     private String address;
     private LinearLayout form;
-    private TextView error, submit;
+    private TextView error, submit, updateButton;
     private boolean waiting;
     private int generation;
     private Dialog pinDialog;
@@ -72,6 +72,7 @@ final class Login extends Ui {
     }
 
     private void start(String label, String header, String hint) {
+        updateButton=null;
         form=col();
         TextView tag=title(label);
         tag.setTextColor(GOLD);
@@ -147,8 +148,13 @@ final class Login extends Ui {
                     }).show();
             } catch (IllegalArgumentException ex) { error.setText(ex.getMessage()); }
         });
-        gap(form,12);
-        form.addView(forget);
+        gap(form,10);
+        updateButton=button("",false,host.updates::open);
+        updateLabels();
+        form.addView(updateButton);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(FILL,AUTO);
+        lp.topMargin=dp(10);
+        form.addView(forget,lp);
         Runnable showPin=() -> {
             boolean known=false;
             try { known=host.prefs.contains("pin:"+Address.normalize(url.getText().toString())); }
@@ -161,6 +167,10 @@ final class Login extends Ui {
             public void onTextChanged(CharSequence s,int start,int before,int count) {}
             public void afterTextChanged(Editable s) { showPin.run(); }
         });
+    }
+
+    void updateLabels() {
+        if (updateButton!=null) host.updates.decorate(updateButton);
     }
 
     private void connect(String pin) {
