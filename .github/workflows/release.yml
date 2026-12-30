@@ -1,0 +1,51 @@
+name: Publish signed ProxBoard APK
+on:
+  push:
+    branches: [main]
+    paths: ['release/ProxBoard.apk']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-proxboard
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'OjciecGryzoniusz/ProxBoard' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check logic and verify the signed Android package
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tools/check.sh
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          apk=release/ProxBoard.apk
+          "$tools/apksigner" verify --min-sdk-version 26 --print-certs "$apk" > "$RUNNER_TEMP/cert"
+          grep -Fxq 'Signer #1 certificate SHA-256 digest: 0f39bb603a705e199d1fffda11b803061dad25d1d7a9780ef0585be64bb1d04c' "$RUNNER_TEMP/cert"
+          version=$(sed -n "s/^[ ]*versionName '\([^']*\)'$/\1/p" app/build.gradle)
+          code=$(sed -n "s/^[ ]*versionCode \([0-9]*\)$/\1/p" app/build.gradle)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[0-9]+$ ]]
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
+          grep -Fq "package: name='space.calisil.proxboard' versionCode='$code' versionName='$version'" "$RUNNER_TEMP/badging"
+          test -s release/notes.md
+          cp "$apk" "ProxBoard-$version.apk"
+          sha256sum "ProxBoard-$version.apk" > "ProxBoard-$version.apk.sha256"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish new release with APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" "ProxBoard-$VERSION.apk" "ProxBoard-$VERSION.apk.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "ProxBoard $VERSION" --notes-file release/notes.md
