@@ -8,7 +8,7 @@ Polski panel do monitorowania Proxmox VE na urządzeniu z Androidem 8.0 lub nows
 
 ## Pierwsze połączenie
 
-1. Połącz tablet z siecią, w której działa panel Proxmox VE.
+1. Połącz urzadzenie z siecią, w której działa panel Proxmox VE.
 2. Wpisz adres panelu i wybierz **Połącz**. Samo IP, np. `192.0.2.10`, oznacza port 8006. Dla domeny za reverse proxy podaj np. `https://pve.example.org`. Bezpośrednie połączenie z PVE po domenie zwykle wymaga dopisania `:8006`. Pełny adres HTTPS zachowuje port jak w przeglądarce.
 3. Jeżeli Android nie ufa certyfikatowi, porównaj **cały odcisk SHA-256** z odciskiem z zaufanej konsoli serwera lub panelu certyfikatów. Przy rozbieżności anuluj połączenie. ProxBoard zapisuje potwierdzony odcisk tylko dla danej nazwy lub IP i portu. Po wymianie certyfikatu zweryfikuj nowy odcisk przed usunięciem starego.
 4. Podaj login i hasło. Wybierz domenę logowania pobraną z serwera albo użyj pełnego loginu, np. `monitor@pve`. Pełny login ma pierwszeństwo. Aplikacja obsługuje drugi krok TOTP. Logowanie przez przeglądarkowy SSO i klucze WebAuthn nie jest obsługiwane.
