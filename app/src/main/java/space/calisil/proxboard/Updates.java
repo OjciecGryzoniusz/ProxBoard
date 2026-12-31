@@ -47,8 +47,9 @@ final class Updates extends Ui {
     }
 
     boolean available() { return latest!=null && latest.compareToInstalled(installed)>0; }
+    void languageChanged() { error=null; dismiss(); }
     void decorate(TextView button) {
-        button.setText(available()?"Aktualizacje  ·  "+latest.version:"Aktualizacje");
+        button.setText(available()?Lang.s(R.string.updates)+latest.version:Lang.s(R.string.updates_2));
         button.setTextColor(available()?GOLD:TEXT);
     }
 
@@ -68,7 +69,7 @@ final class Updates extends Ui {
         generation++;
         request.cancel(true);
         running=false;
-        error="GitHub nie odpowiedział na czas. Sprawdź dostęp do internetu i spróbuj ponownie.";
+        error=Lang.s(R.string.github_timed_out_check_your_internet);
         render();
         autoCheck();
     }
@@ -117,8 +118,8 @@ final class Updates extends Ui {
         LinearLayout shell=pad(col(),20,18);
         shell.setBackground(round(PANEL,18,BORDER));
         LinearLayout header=row();
-        grow(header,txt("Aktualizacje",23,TEXT,true));
-        ImageView close=symbol(Art.CLOSE,TEXT,"Zamknij");
+        grow(header,txt(Lang.s(R.string.updates_2),23,TEXT,true));
+        ImageView close=symbol(Art.CLOSE,TEXT,Lang.s(R.string.close));
         press(close,BORDER,12,0,this::dismiss);
         add(header,pad(close,12,12),44,44,0);
         shell.addView(header);
@@ -144,13 +145,13 @@ final class Updates extends Ui {
         card.addView(title("PROXBOARD  /  GITHUB RELEASES"));
         gap(card,10);
         int delta=latest==null?0:latest.compareToInstalled(installed);
-        String status=running?"Sprawdzam wydania…":error!=null?"Nie udało się sprawdzić":latest==null?"Sprawdź wersję":
-                delta>0?"Dostępna aktualizacja":delta<0?"Masz nowszą wersję":"Masz aktualną wersję";
+        String status=running?Lang.s(R.string.checking_releases):error!=null?Lang.s(R.string.could_not_check_for_updates):latest==null?Lang.s(R.string.check_version):
+                delta>0?Lang.s(R.string.update_available):delta<0?Lang.s(R.string.your_version_is_newer):Lang.s(R.string.you_are_up_to_date);
         card.addView(txt(status,19,running?TEXT:error!=null?RED:delta>0?GOLD:MINT,true));
         gap(card,6);
-        pair(card,"Zainstalowana",installed);
-        pair(card,error==null?"Na GitHubie":"Ostatnio znana",latest==null?"—":latest.version);
-        if (checked>0) card.addView(small("Ostatni odczyt  "+new SimpleDateFormat("dd.MM.yyyy, HH:mm",Locale.ROOT).format(new Date(checked))));
+        pair(card,Lang.s(R.string.installed),installed);
+        pair(card,error==null?Lang.s(R.string.on_github):Lang.s(R.string.last_known),latest==null?"—":latest.version);
+        if (checked>0) card.addView(small(Lang.s(R.string.last_checked)+new SimpleDateFormat(Lang.s(R.string.yyyy_mm_dd_hh_mm),Locale.ROOT).format(new Date(checked))));
         body.addView(card);
         if (error!=null) {
             gap(body,10);
@@ -160,23 +161,23 @@ final class Updates extends Ui {
         boolean download=available() && latest.apk!=null;
         if (download) {
             String url=latest.apk;
-            body.addView(button("Pobierz APK  ·  "+latest.version,true,() -> browse(url)));
+            body.addView(button(Lang.s(R.string.download_apk)+latest.version,true,() -> browse(url)));
             gap(body,7);
-            body.addView(small("Pobieranie otworzy się w przeglądarce. Otwórz pobrany plik i potwierdź aktualizację w Androidzie."));
+            body.addView(small(Lang.s(R.string.the_download_will_open_in_your)));
             gap(body,10);
         } else if (available()) {
-            body.addView(small("Brak pasującego pliku APK. Zobacz szczegóły wydania na GitHubie."));
+            body.addView(small(Lang.s(R.string.no_matching_apk_found_see_the)));
             gap(body,10);
         }
-        TextView check=button(running?"Sprawdzanie…":"Sprawdź teraz",!download,this::check);
+        TextView check=button(running?Lang.s(R.string.checking):Lang.s(R.string.check_now),!download,this::check);
         check.setEnabled(!running);
         check.setAlpha(running?.55f:1f);
         body.addView(check);
         gap(body,8);
-        body.addView(button("Wydania na GitHubie",false,() -> browse(Release.PAGE)));
+        body.addView(button(Lang.s(R.string.releases_on_github),false,() -> browse(Release.PAGE)));
         gap(body,10);
         Switch daily=new Switch(a);
-        daily.setText("Sprawdzaj raz dziennie");
+        daily.setText(Lang.s(R.string.check_once_a_day));
         daily.setTextSize(15);
         daily.setTextColor(TEXT);
         daily.setChecked(cache.getBoolean("daily",false));
@@ -185,12 +186,12 @@ final class Updates extends Ui {
             autoCheck();
         });
         add(body,daily,FILL,48,0);
-        body.addView(small("Tylko podczas korzystania z aplikacji. ProxBoard nie wysyła do GitHuba danych z Proxmoxa."));
+        body.addView(small(Lang.s(R.string.only_while_using_the_app_proxboard)));
         if(latest!=null && !latest.notes.isEmpty()) {
             gap(body,16);
             line(body);
             gap(body,14);
-            body.addView(title("ZMIANY W WERSJI "+latest.version));
+            body.addView(title(Lang.s(R.string.changes_in_version)+latest.version));
             gap(body,8);
             TextView notes=txt(latest.notes,14,TEXT,false);
             notes.setLineSpacing(dp(2),1);
@@ -207,7 +208,7 @@ final class Updates extends Ui {
             ClipboardManager clip=(ClipboardManager)a.getSystemService(Context.CLIPBOARD_SERVICE);
             if (clip!=null) {
                 clip.setPrimaryClip(ClipData.newPlainText("ProxBoard",link));
-                Toast.makeText(a,"Brak przeglądarki. Skopiowano link do schowka.",Toast.LENGTH_LONG).show();
+                Toast.makeText(a,Lang.s(R.string.no_browser_available_link_copied_to),Toast.LENGTH_LONG).show();
             }
         }
     }

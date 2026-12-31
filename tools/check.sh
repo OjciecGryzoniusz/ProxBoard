@@ -4,7 +4,9 @@ cd "$(dirname "$0")/.."
 dest=$(mktemp -d)
 trap 'rm -rf "$dest"' EXIT
 base=space/calisil/proxboard
+python3 -B tools/test_strings.py "$dest"
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d "$dest" \
-    app/src/main/java/"$base"/{Address,Cluster,Fmt,IconNames,Release}.java \
+    "$dest"/{R,Run}.java \
+    app/src/main/java/"$base"/{Address,Cluster,Fmt,IconNames,Release,Lang,Plan,GuestPlan,Options,NodePlan}.java \
     app/src/test/java/"$base"/CoreChecks.java
-java -cp "$dest" space.calisil.proxboard.CoreChecks
+java -cp "$dest" space.calisil.proxboard.Run

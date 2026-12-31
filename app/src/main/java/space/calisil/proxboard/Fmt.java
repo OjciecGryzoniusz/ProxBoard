@@ -1,12 +1,9 @@
 package space.calisil.proxboard;
 
-import java.util.Locale;
-
 final class Fmt {
     private static final String[] UNITS = {"B", "KiB", "MiB", "GiB", "TiB", "PiB"};
-    private static final Locale PL = new Locale("pl", "PL");
     static String number(double value) {
-        return String.format(PL, "%.1f", value).replaceFirst(",0$", "");
+        return String.format(Lang.locale(), "%.1f", value).replaceFirst("[,.]0$", "");
     }
     static String percent(double fraction) { return fraction < 0 ? "—" : number(fraction * 100) + "%"; }
     static double ratio(long used, long total) { return used < 0 || total <= 0 ? -1 : (double) used / total; }
@@ -30,19 +27,19 @@ final class Fmt {
     }
     static String uptime(long seconds) {
         if (seconds < 0) return "—";
-        if (seconds >= 86400) return seconds / 86400 + " d " + (seconds / 3600) % 24 + " godz.";
-        if (seconds > 3599) return seconds / 3600 + " godz. " + (seconds / 60) % 60 + " min";
+        if (seconds >= 86400) return seconds / 86400 + " d " + (seconds / 3600) % 24 + Lang.s(R.string.h);
+        if (seconds > 3599) return seconds / 3600 + Lang.s(R.string.h_2) + (seconds / 60) % 60 + " min";
         return seconds / 60 + " min";
     }
     static String state(String raw) {
         switch (raw) {
-            case "running": return "Działa";
-            case "online": return "Online";
-            case "stopped": return "Wył.";
-            case "offline": return "Offline";
-            case "paused": return "Pauza";
-            case "available": return "Dostępny";
-            default: return "Brak danych";
+            case "running": return Lang.s(R.string.running);
+            case "online": return Lang.s(R.string.online);
+            case "stopped": return Lang.s(R.string.off);
+            case "offline": return Lang.s(R.string.offline);
+            case "paused": return Lang.s(R.string.paused);
+            case "available": return Lang.s(R.string.available);
+            default: return Lang.s(R.string.no_data_3);
         }
     }
 }

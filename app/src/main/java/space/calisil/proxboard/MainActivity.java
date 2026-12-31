@@ -14,6 +14,7 @@ public final class MainActivity extends Activity {
     final Handler main = new Handler(Looper.getMainLooper());
     final ExecutorService io = Executors.newSingleThreadExecutor();
     final ExecutorService detail = Executors.newFixedThreadPool(3);
+    final ExecutorService commands = Executors.newSingleThreadExecutor();
     SharedPreferences prefs;
     Icons icons;
     Updates updates;
@@ -26,9 +27,26 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("board", MODE_PRIVATE);
+        String code=prefs.getString("language","");
+        configureLanguage(code);
         icons = new Icons(getApplicationContext());
         updates = new Updates(this);
-        login = new Login(this, null);
+        if(code.equals("en") || code.equals("pl")) login=new Login(this,null);
+        else new Languages(this).welcome();
+    }
+
+    void startLanguage(String code) {
+        prefs.edit().putString("language",code).apply();
+        configureLanguage(code);
+        login=new Login(this,null);
+    }
+
+    void configureLanguage(String code) {
+        Configuration config=new Configuration(getResources().getConfiguration());
+        config.setLocale("en".equals(code)?java.util.Locale.US:java.util.Locale.forLanguageTag("pl-PL"));
+        android.content.res.Resources localized=getApplicationContext().createConfigurationContext(config).getResources();
+        Lang.use(code,localized::getString);
+        if(updates!=null) updates.languageChanged();
     }
 
     void updateLabels() {
@@ -134,6 +152,7 @@ public final class MainActivity extends Activity {
         main.removeCallbacksAndMessages(null);
         icons.close();
         io.shutdownNow();
+        commands.shutdownNow();
         detail.shutdownNow();
         super.onDestroy();
     }
@@ -142,6 +161,7 @@ public final class MainActivity extends Activity {
         updates.dismiss();
         if (board != null) board.layout();
         else if (login != null) login.layout();
+        else new Languages(this).welcome();
     }
     @Override public void onBackPressed() {
         if (login != null && login.back()) return;

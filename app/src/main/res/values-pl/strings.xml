@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="active_nodes" formatted="false">"Dostępne  "</string>
+    <string name="load_intervals" formatted="false">"Obciążenie 1 / 5 / 15 min"</string>
+    <string name="online" formatted="false">"Dostępny"</string>
+    <string name="offline" formatted="false">"Niedostępny"</string>
+    <string name="a_gateway_requires_a_static_ipv4" formatted="false">"Brama wymaga statycznego adresu IPv4. Przy DHCP pozostaw ją pustą."</string>
+    <string name="a_restart_may_be_required" formatted="false">"\nZmiana może wymagać restartu."</string>
+    <string name="add_disk" formatted="false">"Dodaj dysk"</string>
+    <string name="add_disk_2" formatted="false">"+  Dodaj dysk"</string>
+    <string name="after_renaming_reopen_the_guest_from" formatted="false">"Po zmianie nazwy otwórz gościa ponownie z panelu."</string>
+    <string name="android_could_not_verify_the_server" formatted="false">"\n\nAndroid nie potwierdził tożsamości serwera. Porównaj odcisk SHA-256 z certyfikatem w panelu PVE lub na konsoli serwera.\n\n"</string>
+    <string name="another_pve_task_is_in_progress" formatted="false">"Trwa inna operacja w PVE. Sprawdź blokadę gościa i odśwież widok."</string>
+    <string name="app_language" formatted="false">"JĘZYK APLIKACJI"</string>
+    <string name="architecture" formatted="false">"Architektura"</string>
+    <string name="at_least_8_characters" formatted="false">"Co najmniej 8 znaków"</string>
+    <string name="available" formatted="false">"Dostępny"</string>
+    <string name="average" formatted="false">"Średnio "</string>
+    <string name="average_values_from_proxmox_on_a" formatted="false">"Średnie z Proxmoxa w skali 0–100%. Przerwy oznaczają brak pomiarów."</string>
+    <string name="back" formatted="false">"Wróć"</string>
+    <string name="before_retrying" formatted="false">" przed ponowieniem."</string>
+    <string name="boot_delay_s" formatted="false">"Opóźnienie autostartu (s)"</string>
+    <string name="boot_delay_s_2" formatted="false">"Opóźnienie startu (s)"</string>
+    <string name="boot_disk" formatted="false">"Dysk startowy"</string>
+    <string name="cancel" formatted="false">"Anuluj"</string>
+    <string name="cannot_connect_to_the_server_check" formatted="false">"Nie można połączyć się z serwerem. Sprawdź sieć i port."</string>
+    <string name="cannot_verify_the_guest_identity" formatted="false">"Nie można potwierdzić tożsamości gościa."</string>
+    <string name="capacity_gib" formatted="false">"Pojemność (GiB)"</string>
+    <string name="caution_high_risk_action" formatted="false">"UWAGA  /  OPERACJA RYZYKOWNA"</string>
+    <string name="cd_drives_host_directories_and_disks" formatted="false">"Lista pomija napędy CD, katalogi hosta i dyski bez rozmiaru. Proxmox nie obsługuje zmniejszania wolumenów przez tę funkcję."</string>
+    <string name="change_server" formatted="false">"Zmień serwer"</string>
+    <string name="changes_apply_to_this_entire_node" formatted="false">"Zmiany dotyczą całego wybranego węzła. Wymagają uprawnień w Proxmoxie."</string>
+    <string name="changes_in_version" formatted="false">"ZMIANY W WERSJI "</string>
+    <string name="characters" formatted="false">"znaków"</string>
+    <string name="check_now" formatted="false">"Sprawdź teraz"</string>
+    <string name="check_once_a_day" formatted="false">"Sprawdzaj raz dziennie"</string>
+    <string name="check_result" formatted="false">"Sprawdź wynik"</string>
+    <string name="check_the_id_it_might_already" formatted="false">"Sprawdź ID. Może być już zajęte."</string>
+    <string name="check_the_state_in_pve_before" formatted="false">" Przed ponowieniem sprawdź stan w PVE."</string>
+    <string name="check_the_task_log_on_node" formatted="false">" Sprawdź dziennik zadań na węźle "</string>
+    <string name="check_these_fields" formatted="false">"Sprawdź pola "</string>
+    <string name="check_version" formatted="false">"Sprawdź wersję"</string>
+    <string name="check_your_username" formatted="false">"Sprawdź nazwę użytkownika."</string>
+    <string name="check_your_username_password_login_realm" formatted="false">"Sprawdź login, hasło, domenę konta i kod 2FA."</string>
+    <string name="checking" formatted="false">"Sprawdzanie…"</string>
+    <string name="checking_current_state" formatted="false">"Sprawdzanie aktualnego stanu…"</string>
+    <string name="checking_releases" formatted="false">"Sprawdzam wydania…"</string>
+    <string name="choose_a_new_or_empty_directory" formatted="false">"Wybierz nowy lub pusty katalog bezpośrednio w /mnt. Istniejące pliki w tym miejscu zostaną przesłonięte."</string>
+    <string name="clearing_the_mac_address_removes_the" formatted="false">"Wyczyszczenie adresu MAC usuwa konfigurację Wake-on-LAN w PVE. Puste pola liczbowe przywracają wartości domyślne."</string>
+    <string name="close" formatted="false">"Zamknij"</string>
+    <string name="closing_this_window_does_not_cancel" formatted="false">"Zamknięcie okna nie anuluje operacji. Poczekaj na wynik przed wysłaniem kolejnego polecenia."</string>
+    <string name="complete" formatted="false">"Zakończono"</string>
+    <string name="configuration" formatted="false">"KONFIGURACJA"</string>
+    <string name="configuration_only_the_guest_is_stopped" formatted="false">"Dane z konfiguracji. Maszyna jest wyłączona."</string>
+    <string name="configured_vcpus_exceed_the_new_core" formatted="false">"Liczba vCPU w konfiguracji przekracza nowy limit rdzeni."</string>
+    <string name="confirm" formatted="false">"Potwierdź"</string>
+    <string name="confirm_action" formatted="false">"POTWIERDŹ OPERACJĘ"</string>
+    <string name="connect" formatted="false">"Połącz"</string>
+    <string name="connect_to_proxmox" formatted="false">"Połącz z Proxmoxem"</string>
+    <string name="connecting" formatted="false">"Łączenie…"</string>
+    <string name="connection" formatted="false">"POŁĄCZENIE"</string>
+    <string name="container_created_you_can_start_it" formatted="false">"Utworzono kontener. Możesz go teraz uruchomić."</string>
+    <string name="container_id" formatted="false">"ID kontenera"</string>
+    <string name="cores" formatted="false">"Rdzenie"</string>
+    <string name="cores_per_socket" formatted="false">"Rdzenie na gniazdo"</string>
+    <string name="could_not_check_for_updates" formatted="false">"Nie udało się sprawdzić"</string>
+    <string name="could_not_confirm_the_result_check" formatted="false">"Nie udało się potwierdzić wyniku. Sprawdź zadania w PVE na "</string>
+    <string name="could_not_read_github_release_information" formatted="false">"Nie udało się odczytać danych wydania z GitHuba."</string>
+    <string name="could_not_verify_certificate_validity_check" formatted="false">"Nie udało się potwierdzić ważności certyfikatu. Sprawdź datę tabletu i serwera."</string>
+    <string name="could_not_verify_the_tls_connection" formatted="false">"Nie udało się zweryfikować połączenia TLS."</string>
+    <string name="cpu_and_memory" formatted="false">"Procesor i pamięć"</string>
+    <string name="cpu_cores" formatted="false">"Rdzenie CPU"</string>
+    <string name="cpu_cores_2" formatted="false">"Rdzenie CPU  ·  "</string>
+    <string name="cpu_limit" formatted="false">"Limit CPU  ·  "</string>
+    <string name="cpu_limit_2" formatted="false">"Limit CPU"</string>
+    <string name="cpu_limit_caps_total_cpu_time" formatted="false">"Limit CPU określa łączny czas procesora. 1,5 odpowiada mocy półtora rdzenia. Wpisz 0, aby wyłączyć limit."</string>
+    <string name="cpu_threads" formatted="false">"Wątki CPU"</string>
+    <string name="cpu_type" formatted="false">"Typ CPU"</string>
+    <string name="cpu_usage" formatted="false">"Obciążenie CPU"</string>
+    <string name="create" formatted="false">"+  Utwórz"</string>
+    <string name="create_ct" formatted="false">"Utwórz CT"</string>
+    <string name="create_ct_or_vm" formatted="false">"+  Utwórz CT lub VM"</string>
+    <string name="create_guest" formatted="false">"Utwórz gościa"</string>
+    <string name="create_vm" formatted="false">"Utwórz VM"</string>
+    <string name="ct_state_or_configuration_changed_after" formatted="false">"Stan lub konfiguracja CT zmieniły się po zatrzymaniu."</string>
+    <string name="current_ram" formatted="false">"Bieżąca pamięć RAM"</string>
+    <string name="delay_s" formatted="false">"Opóźnienie (s)"</string>
+    <string name="delete_ct" formatted="false">"Usuń CT"</string>
+    <string name="delete_vm" formatted="false">"Usuń VM"</string>
+    <string name="deletion" formatted="false">"USUWANIE"</string>
+    <string name="deletion_protection" formatted="false">"Ochrona przed usunięciem"</string>
+    <string name="deletion_protection_is_enabled" formatted="false">"Włączona ochrona przed usunięciem."</string>
+    <string name="disk" formatted="false">"Dysk"</string>
+    <string name="disk_expanded_check_the_partition_and" formatted="false">"Powiększono dysk. Sprawdź partycję i system plików w maszynie."</string>
+    <string name="disk_gib" formatted="false">"Dysk (GiB)"</string>
+    <string name="disks" formatted="false">"DYSKI"</string>
+    <string name="disks_2" formatted="false">"Dyski"</string>
+    <string name="disks_and_storage" formatted="false">"Dyski i przestrzeń"</string>
+    <string name="dns_servers" formatted="false">"Serwery DNS"</string>
+    <string name="dns_servers_and_search_domains" formatted="false">"Serwery DNS i domeny wyszukiwania"</string>
+    <string name="domain_or_ip_8006" formatted="false">"domena lub IP:8006"</string>
+    <string name="download_apk" formatted="false">"Pobierz APK  ·  "</string>
+    <string name="download_project_icons" formatted="false">"Pobieraj ikony projektów"</string>
+    <string name="e_g_linux_test" formatted="false">"np. linux-test"</string>
+    <string name="e_g_web_server" formatted="false">"np. serwer-www"</string>
+    <string name="enable_qemu_guest_agent_in_the" formatted="false">"Aby odczytać zajęte miejsce, włącz QEMU Guest Agent w maszynie."</string>
+    <string name="enter_a_cpu_limit_between_0" formatted="false">"Podaj limit CPU od 0 do 8192, np. 1,5."</string>
+    <string name="enter_a_host_name" formatted="false">"Podaj nazwę hosta."</string>
+    <string name="enter_a_mac_address_in_the" formatted="false">"Podaj MAC w formacie 00:11:22:33:44:55."</string>
+    <string name="enter_a_path_such_as_mnt" formatted="false">"Podaj ścieżkę w formacie /mnt/dane."</string>
+    <string name="enter_a_root_password_of_at" formatted="false">"Wpisz hasło roota o długości co najmniej 8 znaków."</string>
+    <string name="enter_a_valid_host_name" formatted="false">"Wpisz poprawną nazwę hosta."</string>
+    <string name="enter_a_valid_host_name_without" formatted="false">"Użyj poprawnej nazwy hosta bez spacji i podkreśleń."</string>
+    <string name="enter_a_valid_network_bridge" formatted="false">"Podaj poprawny most sieciowy."</string>
+    <string name="enter_a_whole_number_from" formatted="false">" · podaj liczbę całkowitą od "</string>
+    <string name="enter_an_ipv4_address_with_a" formatted="false">"Podaj IPv4 z prefiksem, np. 192.0.2.10/24."</string>
+    <string name="enter_dns_server_ip_addresses" formatted="false">"Podaj adresy IP serwerów DNS."</string>
+    <string name="delete_ct_id" formatted="false">"ID CT"</string>
+    <string name="delete_ct_name" formatted="false">"Nazwa CT"</string>
+    <string name="delete_vm_id" formatted="false">"ID VM"</string>
+    <string name="delete_vm_name" formatted="false">"Nazwa VM"</string>
+    <string name="enter_just_the_domain_or_ip" formatted="false">"Podaj samą domenę lub adres IP z portem. Obsługiwane jest tylko HTTPS."</string>
+    <string name="enter_password" formatted="false">"Wpisz hasło"</string>
+    <string name="enter_the_address_you_use_to" formatted="false">"Wpisz adres panelu Proxmox VE, którego używasz w przeglądarce."</string>
+    <string name="enter_the_first_dns_server_and" formatted="false">"Podaj pierwszy serwer DNS i wypełniaj pola po kolei."</string>
+    <string name="enter_the_new_values_only_changed" formatted="false">"Wpisz docelowe wartości. Proxmox dostanie tylko zmienione parametry."</string>
+    <string name="enter_the_number_of_cores_per" formatted="false">"Wpisz liczbę rdzeni na gniazdo."</string>
+    <string name="enter_the_one_time_totp_code" formatted="false">"Wpisz kod jednorazowy TOTP."</string>
+    <string name="enter_the_total_capacity_after_resizing" formatted="false">"Wpisz całkowitą pojemność po zmianie. Aby powiększyć dysk z 8 do 12 GiB, wpisz 12."</string>
+    <string name="enter_the_totp_code_from_your" formatted="false">"Wpisz kod TOTP z aplikacji uwierzytelniającej."</string>
+    <string name="enter_up_to_3_servers_and" formatted="false">"Podaj do 3 serwerów i do 6 domen wyszukiwania."</string>
+    <string name="enter_up_to_three_ipv4_or" formatted="false">"Podaj do trzech adresów IPv4 lub IPv6. Puste pola usuwają poprzednie wpisy."</string>
+    <string name="enter_your_password" formatted="false">"Wpisz hasło."</string>
+    <string name="entire_cluster" formatted="false">"Cały klaster"</string>
+    <string name="expand" formatted="false">"  ·  Powiększ"</string>
+    <string name="expand_disk" formatted="false">"Powiększ dysk"</string>
+    <string name="expand_or_add_a_disk" formatted="false">"  ·  Powiększ lub dodaj dysk"</string>
+    <string name="file_system" formatted="false">"System plików /"</string>
+    <string name="fingerprints_match" formatted="false">"Odcisk zgodny"</string>
+    <string name="for_dhcp_enter_dhcp_and_clear" formatted="false">"Dla DHCP wpisz dhcp i wyczyść bramę. Ustawienia IPv6 i adres MAC pozostaną bez zmian."</string>
+    <string name="force_stop" formatted="false">"Wymuś stop"</string>
+    <string name="forced_actions" formatted="false">"OPERACJE WYMUSZONE"</string>
+    <string name="forget_certificate_fingerprint" formatted="false">"Usuń zapisany odcisk certyfikatu"</string>
+    <string name="forget_fingerprint" formatted="false">"Usunąć odcisk?"</string>
+    <string name="free" formatted="false">"Wolne"</string>
+    <string name="free_2" formatted="false">"  ·  wolne "</string>
+    <string name="frequency_mhz" formatted="false">"Częstotliwość (MHz)"</string>
+    <string name="full_screen" formatted="false">"Pełny ekran"</string>
+    <string name="gateway" formatted="false">"Brama"</string>
+    <string name="general" formatted="false">"OGÓLNE"</string>
+    <string name="gib_this_cannot_be_undone_check" formatted="false">" GiB\n\nOperacji nie można cofnąć. Sprawdź kopię zapasową i miejsce w magazynie."</string>
+    <string name="github_has_not_returned_a_public" formatted="false">"GitHub nie zwrócił jeszcze publicznego wydania."</string>
+    <string name="github_rate_limit_reached_try_again" formatted="false">"GitHub ograniczył liczbę zapytań. Spróbuj później."</string>
+    <string name="github_returned_http" formatted="false">"GitHub zwrócił błąd HTTP "</string>
+    <string name="github_timed_out_check_your_internet" formatted="false">"GitHub nie odpowiedział na czas. Sprawdź dostęp do internetu i spróbuj ponownie."</string>
+    <string name="guest_data_is_unavailable_check_qemu" formatted="false">"Dane z systemu gościa są niedostępne. Sprawdź QEMU Guest Agent i uprawnienia konta."</string>
+    <string name="guest_details" formatted="false">"Dane gościa"</string>
+    <string name="guest_file_systems" formatted="false">"SYSTEMY PLIKÓW GOŚCIA"</string>
+    <string name="guest_name_changed_refresh_the_dashboard" formatted="false">"Nazwa gościa uległa zmianie. Odśwież panel."</string>
+    <string name="guest_state_or_configuration_changed_reopen" formatted="false">"Stan lub konfiguracja gościa zmieniły się. Otwórz ponownie i sprawdź wartości."</string>
+    <string name="guest_type" formatted="false">"TYP GOŚCIA"</string>
+    <string name="guests" formatted="false">"GOŚCIE"</string>
+    <string name="h" formatted="false">" godz."</string>
+    <string name="h_2" formatted="false">" godz. "</string>
+    <string name="ha_manages_this_guest_check_the" formatted="false">"Gość jest zarządzany przez HA. Najpierw sprawdź konfigurację HA w PVE."</string>
+    <string name="ha_manages_this_guest_the_cluster" formatted="false">"Gość zarządzany przez HA. Ostateczny stan zależy od polityki klastra."</string>
+    <string name="hard_reset" formatted="false">"Twardy reset"</string>
+    <string name="hard_reset_is_unavailable_for_ha" formatted="false">"Twardy reset CT zarządzanego przez HA jest niedostępny."</string>
+    <string name="hibernating" formatted="false">"Hibernacja"</string>
+    <string name="hide_stopped_vms_and_cts" formatted="false">"Ukryj wyłączone VM i CT"</string>
+    <string name="history" formatted="false">"Historia"</string>
+    <string name="host_name" formatted="false">"Nazwa hosta"</string>
+    <string name="i_understand_the_risk_and_want" formatted="false">"Rozumiem ryzyko i chcę kontynuować"</string>
+    <string name="icons_from_selfh_st_icons_cc" formatted="false">"Ikony z selfh.st/icons (CC BY 4.0) przez jsDelivr. Do sieci trafia identyfikator rozpoznanej usługi."</string>
+    <string name="in_progress" formatted="false">"W trakcie  ·  "</string>
+    <string name="incorrect_settings_can_interrupt_network_access" formatted="false">"Błędna konfiguracja może przerwać dostęp do sieci. Część zmian może wymagać restartu."</string>
+    <string name="initialize_the_new_disk_in_the" formatted="false">"\n\nPrzygotuj nowy dysk w systemie gościa po podłączeniu."</string>
+    <string name="installed" formatted="false">"Zainstalowana"</string>
+    <string name="interface_firewall" formatted="false">"Zapora interfejsu"</string>
+    <string name="interrupt_the_guest_without_shutting_down" formatted="false">"Przerwie pracę bez zamykania systemu. Możesz utracić dane lub uszkodzić system plików."</string>
+    <string name="invalid_api_response_check_the_proxmox" formatted="false">"Nieprawidłowa odpowiedź API. Sprawdź adres panelu Proxmoxa."</string>
+    <string name="invalid_csrf_token" formatted="false">"Nieprawidłowy token CSRF."</string>
+    <string name="invalid_deletion_target" formatted="false">"Nieprawidłowy cel usuwania."</string>
+    <string name="invalid_guest_id" formatted="false">"Nieprawidłowy identyfikator gościa."</string>
+    <string name="invalid_network_bridge" formatted="false">"Nieprawidłowy most sieciowy."</string>
+    <string name="invalid_node" formatted="false">"Nieprawidłowy węzeł."</string>
+    <string name="invalid_node_name" formatted="false">"Nieprawidłowa nazwa węzła."</string>
+    <string name="invalid_node_or_section" formatted="false">"Nieprawidłowy węzeł lub sekcja."</string>
+    <string name="invalid_search_domain" formatted="false">"Nieprawidłowa domena wyszukiwania."</string>
+    <string name="invalid_tag" formatted="false">"Nieprawidłowa etykieta."</string>
+    <string name="ipv4_gateway" formatted="false">"Brama IPv4"</string>
+    <string name="ipv4_or_mode" formatted="false">"IPv4 lub tryb"</string>
+    <string name="ipv4_prefix" formatted="false">"Prefiks IPv4"</string>
+    <string name="iso_image" formatted="false">"Obraz ISO"</string>
+    <string name="keep_screen_on" formatted="false">"Nie wygaszaj ekranu"</string>
+    <string name="kernel" formatted="false">"Jądro"</string>
+    <string name="kernel_version" formatted="false">"Wersja jądra"</string>
+    <string name="last_checked" formatted="false">"Ostatni odczyt  "</string>
+    <string name="last_known" formatted="false">"Ostatnio znana"</string>
+    <string name="last_updated_at" formatted="false">"  Ostatnie dane z "</string>
+    <string name="leave_the_core_count_blank_for" formatted="false">"Puste pole rdzeni oznacza brak limitu. Wartość 0 w polu swap wyłącza pamięć wymiany."</string>
+    <string name="linux_kvm_machine_with_a_scsi" formatted="false">"Maszyna KVM z dyskiem SCSI dla systemu Linux. Wybierz dostępne ISO lub dodaj je później w PVE."</string>
+    <string name="linux_x86_64_vm_with_a" formatted="false">"\nVM Linux x86-64, dysk SCSI. Instalacja systemu w konsoli PVE."</string>
+    <string name="loading_data" formatted="false">"Pobieranie danych…"</string>
+    <string name="loading_data_from_proxmox" formatted="false">"Pobieranie danych z Proxmoxa…"</string>
+    <string name="loading_resources" formatted="false">"Pobieranie zasobów…"</string>
+    <string name="login_realm" formatted="false">"Domena logowania"</string>
+    <string name="lower_numbers_start_first_the_delay" formatted="false">"Niższy numer oznacza wcześniejszy start. Opóźnienie określa czas oczekiwania przed uruchomieniem kolejnego gościa. Puste pola przywracają wartości domyślne."</string>
+    <string name="lxc_container" formatted="false">"Kontener LXC"</string>
+    <string name="lxc_suspension_is_experimental_and_requires" formatted="false">"Wstrzymywanie LXC jest eksperymentalne i zależy od obsługi zapisu stanu na węźle."</string>
+    <string name="lxc_suspension_is_experimental_this_os" formatted="false">"\n\nFunkcja eksperymentalna LXC. Zapis stanu może być niedostępny dla tego systemu lub węzła."</string>
+    <string name="lxc_template" formatted="false">"Szablon LXC"</string>
+    <string name="machine_name" formatted="false">"Nazwa maszyny"</string>
+    <string name="manage_ct" formatted="false">"Zarządzaj CT"</string>
+    <string name="manage_guest" formatted="false">"Zarządzanie"</string>
+    <string name="manage_vm" formatted="false">"Zarządzaj VM"</string>
+    <string name="memory" formatted="false">"Pamięć RAM"</string>
+    <string name="mib_or_adjust_the_minimum_ballooning" formatted="false">" MiB lub zmień minimum ballooningu w Proxmoxie."</string>
+    <string name="minimum_ram" formatted="false">"Minimum RAM"</string>
+    <string name="missing_configuration_version_refresh_before_saving" formatted="false">"Brak wersji konfiguracji. Odśwież dane przed zapisem."</string>
+    <string name="missing_csrf_token_sign_in_again" formatted="false">"Brak tokenu CSRF. Zaloguj się ponownie."</string>
+    <string name="month" formatted="false">"Miesiąc"</string>
+    <string name="more_settings" formatted="false">"Więcej ustawień"</string>
+    <string name="mount_point" formatted="false">"Punkt montowania"</string>
+    <string name="mount_points" formatted="false">"PUNKTY MONTOWANIA"</string>
+    <string name="mounting_at" formatted="false">"\n\nPunkt montowania "</string>
+    <string name="name" formatted="false">"Nazwa"</string>
+    <string name="name_notes_startup_and_protection" formatted="false">"Nazwa, notatki, autostart i ochrona"</string>
+    <string name="name_startup_protection_dns_and_network" formatted="false">"Nazwa, autostart, ochrona, DNS i sieć"</string>
+    <string name="name_tags_and_notes" formatted="false">"Nazwa, etykiety i notatki"</string>
+    <string name="network" formatted="false">"Sieć"</string>
+    <string name="network_2" formatted="false">"SIEĆ"</string>
+    <string name="network_bridge" formatted="false">"Most sieciowy"</string>
+    <string name="network_interfaces" formatted="false">"INTERFEJSY SIECIOWE"</string>
+    <string name="new_capacity_gib" formatted="false">"Nowa pojemność (GiB)"</string>
+    <string name="new_container" formatted="false">"Nowy kontener CT"</string>
+    <string name="new_version" formatted="false">"NOWA WERSJA"</string>
+    <string name="new_virtual_machine" formatted="false">"Nowa maszyna VM"</string>
+    <string name="next" formatted="false">"Dalej"</string>
+    <string name="no" formatted="false">"Nie"</string>
+    <string name="no_active_storage_of_type" formatted="false">"Brak aktywnego magazynu typu "</string>
+    <string name="no_browser_available_link_copied_to" formatted="false">"Brak przeglądarki. Skopiowano link do schowka."</string>
+    <string name="no_confirmation_received_check_pve_tasks" formatted="false">"Brak potwierdzenia. Przed kolejną próbą sprawdź zadania w PVE."</string>
+    <string name="no_core_limit" formatted="false">"Bez limitu rdzeni"</string>
+    <string name="no_current_readings" formatted="false">"Brak bieżących pomiarów"</string>
+    <string name="no_data" formatted="false">"●  Brak danych"</string>
+    <string name="no_data_2" formatted="false">"Brak danych."</string>
+    <string name="no_data_3" formatted="false">"Brak danych"</string>
+    <string name="no_free_slot_for_another_disk" formatted="false">"Brak wolnego miejsca na kolejny dysk."</string>
+    <string name="no_iso_empty_disk" formatted="false">"Bez ISO · pusty dysk"</string>
+    <string name="no_iso_image" formatted="false">"Bez obrazu ISO"</string>
+    <string name="no_lxc_templates_available_download_one" formatted="false">"Brak dostępnych szablonów LXC. Pobierz szablon do magazynu CT Templates w Proxmoxie i odśwież listę."</string>
+    <string name="no_matching_apk_found_see_the" formatted="false">"Brak pasującego pliku APK. Zobacz szczegóły wydania na GitHubie."</string>
+    <string name="no_network_adapter" formatted="false">"Bez karty sieciowej"</string>
+    <string name="no_nodes_online_refresh_the_dashboard" formatted="false">"Brak węzłów online. Odśwież panel i sprawdź połączenie."</string>
+    <string name="no_realms_support_username_and_password" formatted="false">"Brak domen obsługujących login i hasło."</string>
+    <string name="no_resizable_disks_with_a_known" formatted="false">"Nie znaleziono dysków o znanej pojemności, które można powiększyć."</string>
+    <string name="no_suitable_storage_is_available_on" formatted="false">"Brak dostępnego magazynu tego typu na wybranym węźle."</string>
+    <string name="no_visible_drives" formatted="false">"Brak widocznych nośników."</string>
+    <string name="no_visible_interfaces" formatted="false">"Brak widocznych interfejsów."</string>
+    <string name="no_visible_nodes_check_the_sys" formatted="false">"Brak widocznych węzłów. Sprawdź uprawnienia Sys.Audit."</string>
+    <string name="no_visible_storage" formatted="false">"Brak widocznych magazynów."</string>
+    <string name="no_visible_vms_or_cts_check" formatted="false">"Brak widocznych VM i CT. Sprawdź filtr oraz uprawnienia konta."</string>
+    <string name="node" formatted="false">"Węzeł"</string>
+    <string name="node_dns" formatted="false">"DNS węzła"</string>
+    <string name="node_local_time" formatted="false">"Czas lokalny węzła"</string>
+    <string name="node_menu" formatted="false">"Menu węzłów"</string>
+    <string name="node_options" formatted="false">"Opcje węzła"</string>
+    <string name="node_settings" formatted="false">"Ustawienia węzła"</string>
+    <string name="node_settings_have_changed_reopen_them" formatted="false">"Ustawienia węzła zmieniły się. Otwórz je ponownie."</string>
+    <string name="node_settings_saved" formatted="false">"Zapisano ustawienia węzła."</string>
+    <string name="not_enough_readings_for_this_period" formatted="false">"Za mało pomiarów w tym okresie."</string>
+    <string name="notes" formatted="false">"Notatki"</string>
+    <string name="notes_boot_delay_ram_and_wake" formatted="false">"Notatki, opóźnienie startu, RAM i Wake-on-LAN"</string>
+    <string name="off" formatted="false">"Wył."</string>
+    <string name="on_github" formatted="false">"Na GitHubie"</string>
+    <string name="on_this_node" formatted="false">" na tym węźle."</string>
+    <string name="one_time_code" formatted="false">"Kod jednorazowy"</string>
+    <string name="only_accept_if_both_fingerprints_match" formatted="false">"\nZatwierdź wyłącznie, jeśli odciski są identyczne. Wyjątek będzie zapisany dla tego adresu i portu."</string>
+    <string name="only_while_using_the_app_proxboard" formatted="false">"Tylko podczas korzystania z aplikacji. ProxBoard nie wysyła do GitHuba danych z Proxmoxa."</string>
+    <string name="order" formatted="false">"Kolejność"</string>
+    <string name="order_and_timeouts" formatted="false">"Kolejność i limity czasu"</string>
+    <string name="overview" formatted="false">"Ogólne"</string>
+    <string name="password" formatted="false">"Hasło"</string>
+    <string name="paused" formatted="false">"Pauza"</string>
+    <string name="peak" formatted="false">"     Szczyt "</string>
+    <string name="physical_drives" formatted="false">"NOŚNIKI FIZYCZNE"</string>
+    <string name="ports" formatted="false">"Porty"</string>
+    <string name="power" formatted="false">"ZASILANIE"</string>
+    <string name="processor" formatted="false">"Procesor"</string>
+    <string name="processor_and_system" formatted="false">"PROCESOR I SYSTEM"</string>
+    <string name="proxboard_only_uses_the_password_to" formatted="false">"ProxBoard użyje hasła tylko do utworzenia nieuprzywilejowanego CT."</string>
+    <string name="proxboard_will_force_the_ct_to" formatted="false">"\n\nProxBoard wymusi zatrzymanie CT i dopiero po potwierdzeniu spróbuje go uruchomić. W razie utraty połączenia kontener może pozostać wyłączony."</string>
+    <string name="proxboard_will_not_purge_cluster_jobs" formatted="false">"Aplikacja nie zleci czyszczenia zadań klastra ani usuwania dodatkowych dysków spoza konfiguracji."</string>
+    <string name="proxmox_accepted_the_configuration_pending_changes" formatted="false">"Proxmox przyjął konfigurację. Zmiany oczekujące zostaną zastosowane po ponownym uruchomieniu."</string>
+    <string name="proxmox_confirmed_deletion_of_the_guest" formatted="false">"Proxmox potwierdził usunięcie gościa."</string>
+    <string name="proxmox_confirmed_task_completion" formatted="false">"Proxmox potwierdził wykonanie zadania."</string>
+    <string name="proxmox_did_not_confirm_successful_task" formatted="false">"Proxmox nie potwierdził poprawnego wykonania zadania."</string>
+    <string name="proxmox_is_running_a_task_on" formatted="false">"Proxmox wykonuje zadanie na węźle "</string>
+    <string name="proxmox_rejected_the_parameters_check_the" formatted="false">"Proxmox odrzucił parametry. Sprawdź wartości i dostępność ID."</string>
+    <string name="proxmox_resource_or_api_function_not" formatted="false">"Nie znaleziono zasobu lub funkcji API Proxmoxa."</string>
+    <string name="proxmox_returned_http_500_check_the" formatted="false">"Proxmox zwrócił błąd HTTP 500. Sprawdź stan zasobu i dziennik zadań w PVE."</string>
+    <string name="proxmox_ve_monitor" formatted="false">"MONITOR PROXMOX VE"</string>
+    <string name="proxmox_ve_node" formatted="false">"Węzeł Proxmox VE"</string>
+    <string name="proxmox_will_permanently_delete_the_guest" formatted="false">"Proxmox trwale usunie gościa, jego wolumeny, migawki, uprawnienia i reguły zapory. Upewnij się, że masz aktualną kopię zapasową."</string>
+    <string name="pve_managed_volumes" formatted="false">"WOLUMENY ZARZĄDZANE PRZEZ PVE"</string>
+    <string name="pve_nodes" formatted="false">"WĘZŁY PVE"</string>
+    <string name="pve_storage" formatted="false">"MAGAZYNY PVE"</string>
+    <string name="pve_volumes" formatted="false">"Wolumeny PVE  ·  "</string>
+    <string name="qemu_status" formatted="false">"Stan QEMU"</string>
+    <string name="qemu_version" formatted="false">"Wersja QEMU"</string>
+    <string name="ram_target" formatted="false">"Cel RAM (%)"</string>
+    <string name="ram_usage_target" formatted="false">"Cel wykorzystania RAM (%)"</string>
+    <string name="read" formatted="false">"Odczyt"</string>
+    <string name="received" formatted="false">"Odebrano"</string>
+    <string name="reducing_ram_may_interrupt_running_processes" formatted="false">"\nZmniejszenie RAM może przerwać pracę procesów.\n"</string>
+    <string name="refresh" formatted="false">"Odśwież"</string>
+    <string name="refresh_guest" formatted="false">"Odśwież gościa"</string>
+    <string name="refresh_interval" formatted="false">"ODŚWIEŻANIE"</string>
+    <string name="refresh_the_cluster_data_before_continuing" formatted="false">"Odśwież dane klastra przed wykonaniem operacji."</string>
+    <string name="releases_on_github" formatted="false">"Wydania na GitHubie"</string>
+    <string name="remove" formatted="false">"Usuń"</string>
+    <string name="request_a_graceful_shutdown_and_restart" formatted="false">"Poprosi system o zamknięcie i ponowne uruchomienie. Usługi będą chwilowo niedostępne."</string>
+    <string name="request_a_graceful_shutdown_the_app" formatted="false">"Poprosi system o zamknięcie. Nie wymusi zatrzymania po upływie czasu."</string>
+    <string name="requires_a_saved_lxc_state" formatted="false">" Wymaga istniejącego zapisu stanu LXC."</string>
+    <string name="restart" formatted="false">"Restart"</string>
+    <string name="resume" formatted="false">"Wznów"</string>
+    <string name="resume_from_the_saved_state" formatted="false">"Wznowi pracę z zapisanego stanu."</string>
+    <string name="resume_restores_a_saved_lxc_state" formatted="false">"Wznów przywraca zapisany stan LXC. Po zwykłym zatrzymaniu wybierz Start."</string>
+    <string name="review_change" formatted="false">"Sprawdź zmianę"</string>
+    <string name="review_changes" formatted="false">"Sprawdź zmiany"</string>
+    <string name="review_disk" formatted="false">"Sprawdź dysk"</string>
+    <string name="review_settings" formatted="false">"Sprawdź ustawienia"</string>
+    <string name="root_password_for_the_new_ct" formatted="false">"Hasło roota w nowym CT"</string>
+    <string name="running" formatted="false">"Działa"</string>
+    <string name="save" formatted="false">"Zapisz"</string>
+    <string name="save_details" formatted="false">"Zapisz dane"</string>
+    <string name="save_dns" formatted="false">"Zapisz DNS"</string>
+    <string name="save_network" formatted="false">"Zapisz sieć"</string>
+    <string name="save_node_dns" formatted="false">"Zapisz DNS węzła"</string>
+    <string name="save_node_options" formatted="false">"Zapisz opcje węzła"</string>
+    <string name="save_options" formatted="false">"Zapisz opcje"</string>
+    <string name="save_resources" formatted="false">"Zapisz zasoby"</string>
+    <string name="save_time_zone" formatted="false">"Zapisz strefę"</string>
+    <string name="saving_node_settings" formatted="false">"Zapisywanie ustawień węzła…"</string>
+    <string name="scsi_boot_disk_virtio_adapter_start" formatted="false">"Dysk startowy SCSI, karta VirtIO. Uruchom i zainstaluj system w konsoli Proxmoxa."</string>
+    <string name="search_domains" formatted="false">"Domeny wyszukiwania"</string>
+    <string name="select_a_container" formatted="false">"Wybierz kontener."</string>
+    <string name="select_a_container_interface" formatted="false">"Wybierz interfejs kontenera."</string>
+    <string name="select_a_ct_or_vm" formatted="false">"Wybierz CT lub VM."</string>
+    <string name="select_a_time_zone" formatted="false">"Wybierz strefę czasową."</string>
+    <string name="select_an_iso_image" formatted="false">"Wybierz obraz ISO."</string>
+    <string name="select_an_lxc_template" formatted="false">"Wybierz szablon kontenera LXC."</string>
+    <string name="select_storage" formatted="false">"Wybierz magazyn."</string>
+    <string name="select_target_storage" formatted="false">"Wybierz magazyn docelowy."</string>
+    <string name="select_view" formatted="false">"WYBIERZ WIDOK"</string>
+    <string name="selected_volume" formatted="false">"WYBRANY WOLUMEN"</string>
+    <string name="sending_to_proxmox" formatted="false">"Wysyłanie do Proxmoxa…"</string>
+    <string name="sent" formatted="false">"Wysłano"</string>
+    <string name="separate_entries_with_spaces_clearing_a" formatted="false">"Rozdziel wartości spacjami. Puste pole usuwa własne ustawienie kontenera."</string>
+    <string name="separate_with_semicolons" formatted="false">"Oddziel średnikami"</string>
+    <string name="server_address" formatted="false">"Adres serwera"</string>
+    <string name="server_not_found_check_the_address" formatted="false">"Nie odnaleziono serwera. Sprawdź adres i sieć Wi-Fi."</string>
+    <string name="services_will_be_unavailable_until_you" formatted="false">"Usługi będą niedostępne do wznowienia pracy."</string>
+    <string name="session_expired_sign_in_again" formatted="false">"Sesja wygasła. Zaloguj się ponownie."</string>
+    <string name="set_at_least" formatted="false">"Ustaw co najmniej "</string>
+    <string name="settings" formatted="false">"Ustawienia"</string>
+    <string name="shared" formatted="false">"  ·  wspólny"</string>
+    <string name="shut_down" formatted="false">"Wyłącz"</string>
+    <string name="shut_down_the_guest_before_deleting" formatted="false">"Aby usunąć gościa, najpierw go wyłącz. Wstrzymanie nie wystarczy."</string>
+    <string name="shutdown_timeout_s" formatted="false">"Limit wyłączania (s)"</string>
+    <string name="sign_in" formatted="false">"Zaloguj się"</string>
+    <string name="sign_out" formatted="false">"Wyloguj się"</string>
+    <string name="since_startup" formatted="false">"OD URUCHOMIENIA"</string>
+    <string name="smart_status" formatted="false">"Stan SMART"</string>
+    <string name="sockets" formatted="false">"Gniazda"</string>
+    <string name="some_changes_may_require_a_restart" formatted="false">"\nCzęść zmian może wymagać ponownego uruchomienia. ProxBoard nie zrestartuje systemu automatycznie."</string>
+    <string name="some_resources_are_unavailable_check_your" formatted="false">"Część zasobów jest niedostępna. Sprawdź uprawnienia do magazynów i sieci."</string>
+    <string name="start" formatted="false">"Start"</string>
+    <string name="start_at_boot" formatted="false">"Autostart"</string>
+    <string name="start_at_boot_2" formatted="false">"Uruchamiaj wraz z węzłem"</string>
+    <string name="start_at_boot_order_and_deletion" formatted="false">"Autostart, kolejność i ochrona przed usunięciem"</string>
+    <string name="start_the_guest_operating_system" formatted="false">"Uruchomi system gościa."</string>
+    <string name="start_the_machine_from_its_saved" formatted="false">"Aby zmienić zasoby, najpierw uruchom maszynę z zapisanego stanu."</string>
+    <string name="startup_and_protection" formatted="false">"Uruchamianie i ochrona"</string>
+    <string name="step_1_2_type_and_node" formatted="false">"KROK 1 / 2   ·   TYP I WĘZEŁ"</string>
+    <string name="step_2_2" formatted="false">"KROK 2 / 2   ·   "</string>
+    <string name="stop_completed_ct_startup_was_not" formatted="false">"STOP zakończony. Nie potwierdzono ponownego startu CT. Sprawdź jego stan w PVE. "</string>
+    <string name="stop_the_guest_immediately_unsaved_data" formatted="false">"Natychmiast zatrzyma system. Możesz utracić niezapisane dane."</string>
+    <string name="storage" formatted="false">"MAGAZYNY"</string>
+    <string name="storage_images_and_network_bridges_will" formatted="false">"Dostępne magazyny, obrazy i mosty sieciowe zostaną pobrane z tego węzła."</string>
+    <string name="suspend" formatted="false">"Wstrzymaj"</string>
+    <string name="system" formatted="false">"SYSTEM"</string>
+    <string name="tags" formatted="false">"Tagi"</string>
+    <string name="tags_2" formatted="false">"Etykiety"</string>
+    <string name="target_node" formatted="false">"Węzeł docelowy"</string>
+    <string name="target_size" formatted="false">"Docelowy rozmiar"</string>
+    <string name="target_storage" formatted="false">"Magazyn docelowy"</string>
+    <string name="task_completed_with_warnings" formatted="false">"Zadanie zakończone z ostrzeżeniami."</string>
+    <string name="templates_cannot_be_managed_here" formatted="false">"Nie można sterować szablonem."</string>
+    <string name="text_1_2_stopping_the_ct" formatted="false">"1/2  ·  Zatrzymywanie CT…"</string>
+    <string name="text_1_gib_1024_mib_some_changes" formatted="false">"1 GiB = 1024 MiB. Część zmian zacznie działać po restarcie gościa."</string>
+    <string name="text_1_hour" formatted="false">"1 godz."</string>
+    <string name="text_24_hours" formatted="false">"24 godz."</string>
+    <string name="text_2_2_checking_the_state_and" formatted="false">"2/2  ·  Sprawdzanie stanu i uruchamianie CT…"</string>
+    <string name="text_7_days" formatted="false">"7 dni"</string>
+    <string name="text_default" formatted="false">"Domyślna"</string>
+    <string name="text_default_2" formatted="false">"Domyślne"</string>
+    <string name="text_interface" formatted="false">"Interfejs"</string>
+    <string name="the_agent_returned_no_disk_usage" formatted="false">"Agent nie zwrócił informacji o zużyciu miejsca."</string>
+    <string name="the_certificate_changed_or_expired_verify" formatted="false">"Certyfikat uległ zmianie lub wygasł. Zweryfikuj serwer przed usunięciem zapamiętanego odcisku."</string>
+    <string name="the_certificate_is_not_trusted" formatted="false">"Certyfikat nie jest zaufany."</string>
+    <string name="the_change_affects_the_node_s" formatted="false">"Zmiana dotyczy czasu lokalnego węzła i może wpłynąć na harmonogramy."</string>
+    <string name="the_configuration_or_resource_state_changed" formatted="false">"Konfiguracja lub stan zasobu uległy zmianie. Odśwież dane."</string>
+    <string name="the_default_port_is_8006_for" formatted="false">"Domyślne porty to 8006 dla IP i 443 dla domeny. Możesz podać inny port po dwukropku."</string>
+    <string name="the_delay_applies_to_guests_that" formatted="false">"Opóźnienie dotyczy gości z autostartem. Cel wykorzystania RAM służy do automatycznego zarządzania pamięcią VM (ballooning). Starsze wersje PVE mogą go nie obsługiwać."</string>
+    <string name="the_download_will_open_in_your" formatted="false">"Pobieranie otworzy się w przeglądarce. Otwórz pobrany plik i potwierdź aktualizację w Androidzie."</string>
+    <string name="the_guest_state_does_not_allow" formatted="false">"Stan gościa nie pozwala na tę operację."</string>
+    <string name="the_new_capacity_must_exceed_the" formatted="false">"Nowa pojemność musi być większa od obecnej. Dysku nie można zmniejszyć."</string>
+    <string name="the_new_disk_will_use_a" formatted="false">"Nowy dysk zostanie podłączony do wolnego portu SCSI."</string>
+    <string name="the_new_guest_will_remain_stopped" formatted="false">"\n\nNowy gość pozostanie wyłączony."</string>
+    <string name="the_node_is_unavailable" formatted="false">"Węzeł jest niedostępny."</string>
+    <string name="the_note_is_too_long_character" formatted="false">"Notatka jest za długa. Limit znaków wynosi "</string>
+    <string name="the_number_of_cpu_sockets_will" formatted="false">"Liczba gniazd CPU pozostanie bez zmian ("</string>
+    <string name="the_root_password_must_contain_at" formatted="false">"Hasło roota musi mieć co najmniej 8 znaków."</string>
+    <string name="the_selected_node_is_unavailable" formatted="false">"Wybrany węzeł jest niedostępny."</string>
+    <string name="the_server_did_not_return_any" formatted="false">"Serwer nie zwrócił domen logowania."</string>
+    <string name="the_server_redirected_the_connection_enter" formatted="false">"Serwer przekierowuje połączenie. Podaj docelowy adres HTTPS."</string>
+    <string name="the_server_requires_a_different_authentication" formatted="false">"Serwer wymaga innej metody uwierzytelnienia."</string>
+    <string name="the_server_requires_another_2fa_method" formatted="false">"Serwer wymaga innej metody 2FA."</string>
+    <string name="the_server_response_is_too_large" formatted="false">"Zbyt duża odpowiedź serwera."</string>
+    <string name="the_server_returned_http" formatted="false">"Serwer odpowiedział kodem "</string>
+    <string name="the_server_timed_out" formatted="false">"Serwer nie odpowiedział na czas."</string>
+    <string name="the_task_may_still_be_running" formatted="false">"Zadanie może nadal trwać. Sprawdź wynik na węźle "</string>
+    <string name="the_values_have_not_changed" formatted="false">"Wartości nie zmieniły się."</string>
+    <string name="this_account_does_not_have_permission" formatted="false">"Konto nie ma uprawnień do tej operacji w Proxmoxie."</string>
+    <string name="this_action_is_unavailable_in_the" formatted="false">"Operacja niedostępna w tym stanie."</string>
+    <string name="this_device_provides_the_time_zone" formatted="false">"Lista stref pochodzi z Androida. Wybraną strefę zweryfikuje Proxmox."</string>
+    <string name="this_disk_cannot_be_resized" formatted="false">"Ten dysk nie obsługuje zmiany rozmiaru."</string>
+    <string name="this_path_conflicts_with_an_existing" formatted="false">"Ścieżka koliduje z istniejącym punktem montowania."</string>
+    <string name="this_proxmox_version_does_not_support" formatted="false">"Ta wersja Proxmoxa nie obsługuje tej operacji."</string>
+    <string name="this_replaces_dns_settings_for_the" formatted="false">"Zastąpisz konfigurację DNS całego węzła. Błąd może zakłócić rozpoznawanie nazw i dostęp do usług."</string>
+    <string name="time_zone" formatted="false">"Strefa czasowa"</string>
+    <string name="to" formatted="false">" do "</string>
+    <string name="to_see_its_tile_turn_off" formatted="false">" Aby zobaczyć kafelek, wyłącz ukrywanie zatrzymanych gości w ustawieniach."</string>
+    <string name="totp_code" formatted="false">"Kod TOTP"</string>
+    <string name="try_again" formatted="false">"Spróbuj ponownie"</string>
+    <string name="try_refreshing_or_switch_accounts_in" formatted="false">"Spróbuj odświeżyć lub zmień konto w menu."</string>
+    <string name="type" formatted="false">"Typ"</string>
+    <string name="unable_to_connect_to_github_check" formatted="false">"Nie udało się połączyć z GitHubem. Sprawdź dostęp do internetu."</string>
+    <string name="unavailable" formatted="false">"Niedostępny"</string>
+    <string name="unknown_guest_state_refresh_before_sending" formatted="false">"Nieznany stan gościa. Odśwież dane przed wydaniem polecenia."</string>
+    <string name="unknown_size" formatted="false">"Brak rozmiaru"</string>
+    <string name="unknown_time_zone" formatted="false">"Nieznana strefa czasowa."</string>
+    <string name="unlimited" formatted="false">"bez limitu"</string>
+    <string name="unlimited_2" formatted="false">"Bez limitu"</string>
+    <string name="unprivileged_container" formatted="false">"\nKontener nieuprzywilejowany."</string>
+    <string name="unprivileged_container_from_an_lxc_template" formatted="false">"Nieuprzywilejowany kontener z gotowego szablonu LXC. Przy podłączonej sieci otrzyma adres przez DHCP."</string>
+    <string name="unsupported_response_format" formatted="false">"Nieobsługiwany format odpowiedzi."</string>
+    <string name="untagged" formatted="false">"Bez tagu"</string>
+    <string name="update_available" formatted="false">"Dostępna aktualizacja"</string>
+    <string name="updates" formatted="false">"Aktualizacje  ·  "</string>
+    <string name="updates_2" formatted="false">"Aktualizacje"</string>
+    <string name="uptime" formatted="false">"Czas pracy"</string>
+    <string name="username" formatted="false">"Użytkownik"</string>
+    <string name="username_or_username_realm" formatted="false">"login lub login\@domena"</string>
+    <string name="verification" formatted="false">"WERYFIKACJA"</string>
+    <string name="verify_certificate" formatted="false">"Sprawdź certyfikat"</string>
+    <string name="verify_the_server_certificate_again_the" formatted="false">"\n\nPrzy kolejnym połączeniu ponownie zweryfikuj certyfikat serwera."</string>
+    <string name="virtual_disks" formatted="false">"DYSKI WIRTUALNE"</string>
+    <string name="virtual_machine" formatted="false">"Maszyna VM"</string>
+    <string name="virtual_machines_and_containers" formatted="false">"MASZYNY I KONTENERY"</string>
+    <string name="vm_created_start_it_and_use" formatted="false">"Utworzono VM. Uruchom ją i przejdź do konsoli PVE, aby zainstalować system."</string>
+    <string name="vm_created_with_an_empty_disk" formatted="false">"Utworzono VM z pustym dyskiem. Przed instalacją systemu podłącz obraz ISO w PVE."</string>
+    <string name="vm_id" formatted="false">"ID maszyny"</string>
+    <string name="wait_for_the_previous_task_to" formatted="false">"Poczekaj na wynik poprzedniego zadania."</string>
+    <string name="wear" formatted="false">"Zużycie (%)"</string>
+    <string name="will_hide_existing_files_in_that" formatted="false">" przesłoni dotychczasową zawartość katalogu. Użyj pustego katalogu. Sprawdź w PVE, czy kopie zapasowe obejmują nowy wolumen."</string>
+    <string name="written" formatted="false">"Zapis"</string>
+    <string name="yes" formatted="false">"Tak"</string>
+    <string name="you_are_disabling_deletion_protection_for" formatted="false">"Wyłączasz zabezpieczenie przed usunięciem tego gościa."</string>
+    <string name="you_are_up_to_date" formatted="false">"Masz aktualną wersję"</string>
+    <string name="you_may_need_to_extend_the" formatted="false">" W VM może być konieczne rozszerzenie partycji i systemu plików."</string>
+    <string name="your_version_is_newer" formatted="false">"Masz nowszą wersję"</string>
+    <string name="yyyy_mm_dd_hh_mm" formatted="false">"dd.MM.yyyy, HH:mm"</string>
+</resources>

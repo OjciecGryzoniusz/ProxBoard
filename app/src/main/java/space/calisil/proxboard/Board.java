@@ -21,6 +21,11 @@ final class Board extends Ui {
     private String selected, timestamp, error;
     private Dialog overlay;
     private Details details;
+    private OperationWindow operations;
+    boolean working, closed;
+    private TextView taskBanner;
+    private String taskText;
+    private int taskColor;
     private LinearLayout menuOptions;
     private List<String> menuState;
     private boolean wide;
@@ -45,9 +50,11 @@ final class Board extends Ui {
         updateButton=null;
         if (overlay!=null) overlay.dismiss();
         if (details!=null) details.dismiss();
+        if (operations!=null) operations.dismiss();
     }
 
     void close() {
+        closed=true;
         dismiss();
         client.close();
         samples.clear();
@@ -86,23 +93,26 @@ final class Board extends Ui {
         caption=single(txt("",wide?25:22,TEXT,true));
         grow(heading,caption);
         gap(heading,6);
-        freshness=small("Łączenie…");
+        freshness=small(Lang.s(R.string.connecting));
         heading.addView(freshness);
         gap(heading,10);
-        refresh=symbol(Art.REFRESH,TEXT,"Odśwież");
+        refresh=symbol(Art.REFRESH,TEXT,Lang.s(R.string.refresh));
         press(refresh,CARD,12,BORDER,host::refresh);
         add(heading,pad(refresh,12,12),46,46,0);
         main.addView(heading);
         message=txt("",13,RED,false);
         message.setVisibility(View.GONE);
         main.addView(pad(message,0,6));
+        taskBanner=pad(small(""),12,9);
+        main.addView(taskBanner);
+        operation(taskText,taskColor);
         gap(main,12);
         summary=row();
         main.addView(summary);
         gap(main,18);
 
         LinearLayout label=row();
-        grow(label,title("WĘZŁY PVE"));
+        grow(label,title(Lang.s(R.string.pve_nodes)));
         online=small("");
         label.addView(online);
         if (wide) pad(label,inset,0);
@@ -117,11 +127,11 @@ final class Board extends Ui {
 
         LinearLayout nav=row();
         press(nav,GOLD,14,0,this::menu);
-        add(nav,symbol(Art.MENU,BG,"Menu węzłów"),22,22,0);
+        add(nav,symbol(Art.MENU,BG,Lang.s(R.string.node_menu)),22,22,0);
         gap(nav,12);
         filter=single(txt("",16,BG,true));
         grow(nav,filter);
-        updateBadge=pad(txt("NOWA WERSJA",10,GOLD,true),7,4);
+        updateBadge=pad(txt(Lang.s(R.string.new_version),10,GOLD,true),7,4);
         updateBadge.setBackground(round(BG,8,0));
         nav.addView(updateBadge);
         updateLabels();
@@ -132,12 +142,16 @@ final class Board extends Ui {
         (wide?left:root).addView(footer);
 
         LinearLayout guests=row();
-        grow(guests,title("MASZYNY I KONTENERY"));
+        grow(guests,title(width()<460?Lang.s(R.string.guests):Lang.s(R.string.virtual_machines_and_containers)));
         count=small("");
         guests.addView(count);
+        gap(guests,10);
+        TextView create=button(Lang.s(R.string.create),true,()->create(selected));
+        create.setTextSize(14);
+        guests.addView(pad(create,12,5));
         main.addView(guests);
         gap(main,12);
-        empty=pad(small("Pobieranie zasobów…"),0,12);
+        empty=pad(small(Lang.s(R.string.loading_resources)),0,12);
         main.addView(empty);
         if (wide) {
             grid=new GridView(a);
@@ -201,22 +215,22 @@ final class Board extends Ui {
         drawNodes();
     }
 
-    private String scope() { return selected==null?"Cały klaster":selected; }
+    private String scope() { return selected==null?Lang.s(R.string.entire_cluster):selected; }
 
     private void render() {
         caption.setText(scope());
         filter.setText(scope());
         message.setVisibility(error==null?View.GONE:View.VISIBLE);
         if (error!=null) {
-            message.setText(error+(timestamp==null?"":"  Ostatnie dane z "+timestamp+"."));
-            freshness.setText("●  Brak danych");
+            message.setText(error+(timestamp==null?"":Lang.s(R.string.last_updated_at)+timestamp+"."));
+            freshness.setText(Lang.s(R.string.no_data));
             freshness.setTextColor(RED);
         } else if (timestamp!=null) {
             freshness.setText("●  "+timestamp);
             freshness.setTextColor(MINT);
         }
         if (data==null) {
-            empty.setText(error==null?"Pobieranie zasobów…":"Spróbuj odświeżyć lub zmień konto w menu.");
+            empty.setText(error==null?Lang.s(R.string.loading_resources):Lang.s(R.string.try_refreshing_or_switch_accounts_in));
             return;
         }
         visible=data.new Selection(selected,prefs.getBoolean("hide",false));
@@ -225,12 +239,12 @@ final class Board extends Ui {
         gap(summary,8);
         stat("RAM",Fmt.usage(visible.ram,visible.ramMax),Fmt.ratio(visible.ram,visible.ramMax),MINT);
         gap(summary,8);
-        stat(width()<800?"DYSKI":"MAGAZYNY",Fmt.usage(visible.disk,visible.diskMax),Fmt.ratio(visible.disk,visible.diskMax),BLUE);
+        stat(width()<800?Lang.s(R.string.disks):Lang.s(R.string.storage),Fmt.usage(visible.disk,visible.diskMax),Fmt.ratio(visible.disk,visible.diskMax),BLUE);
         drawNodes();
         int n=visible.machines.size();
         count.setText(visible.vms+" VM   ·   "+(n-visible.vms)+" CT");
         empty.setVisibility(n==0?View.VISIBLE:View.GONE);
-        empty.setText("Brak widocznych VM i CT. Sprawdź filtr oraz uprawnienia konta.");
+        empty.setText(Lang.s(R.string.no_visible_vms_or_cts_check));
         if (wide) adapter.notifyDataSetChanged();
         else {
             mobileGrid.removeAllViews();
@@ -261,8 +275,8 @@ final class Board extends Ui {
 
     private void drawNodes() {
         nodes.removeAllViews();
-        online.setText(visible.online+" / "+visible.hosts.size()+" online");
-        if (visible.hosts.isEmpty()) nodes.addView(pad(small("Brak widocznych węzłów. Sprawdź uprawnienia Sys.Audit."),0,16));
+        online.setText(Lang.s(R.string.active_nodes)+visible.online+" / "+visible.hosts.size());
+        if (visible.hosts.isEmpty()) nodes.addView(pad(small(Lang.s(R.string.no_visible_nodes_check_the_sys)),0,16));
         for (Cluster.Item n:visible.hosts) {
             LinearLayout tile=col();
             press(tile,CARD,17,BORDER,() -> open(n));
@@ -279,7 +293,7 @@ final class Board extends Ui {
             if (!model.isEmpty() && n.live()) tile.addView(single(small(model)));
             if (n.live()) {
                 gap(tile,6);
-                tile.addView(single(small((n.cpus>0?n.cpus+" CPU   ·   ":"")+"Uptime "+Fmt.uptime(n.uptime))));
+                tile.addView(single(small((n.cpus>0?n.cpus+" CPU   ·   ":"")+Lang.s(R.string.uptime)+" "+Fmt.uptime(n.uptime))));
                 gap(tile,14);
                 cpu(tile,n);
                 gap(tile,12);
@@ -287,7 +301,7 @@ final class Board extends Ui {
                 gap(tile,16);
                 line(tile);
                 gap(tile,13);
-                tile.addView(title("MAGAZYNY"));
+                tile.addView(title(Lang.s(R.string.storage)));
                 List<Cluster.Item> mounts=data.volumes(n.node);
                 if (mounts.isEmpty()) {
                     gap(tile,9);
@@ -296,10 +310,10 @@ final class Board extends Ui {
                 for (Cluster.Item s:mounts) {
                     gap(tile,10);
                     boolean ready="available".equals(s.status);
-                    meter(tile,s.name,ready?Fmt.usage(s.disk,s.diskMax):"Niedostępny",
+                    meter(tile,s.name,ready?Fmt.usage(s.disk,s.diskMax):Lang.s(R.string.unavailable),
                             ready?Fmt.ratio(s.disk,s.diskMax):-1,BLUE);
                 }
-            } else tile.addView(small("Brak bieżących pomiarów"));
+            } else tile.addView(small(Lang.s(R.string.no_current_readings)));
             nodes.addView(tile);
             gap(nodes,12);
         }
@@ -391,7 +405,7 @@ final class Board extends Ui {
             ramBar.update(g.live()?Fmt.ratio(g.ram,g.ramMax):-1,MINT);
             // VM boot volume capacity is distinct from guest filesystem usage.
             long used=g.live()&&!g.vm()?g.disk:-1;
-            diskLabel.setText(g.vm()?"Dysk startowy":"Dysk");
+            diskLabel.setText(g.vm()?Lang.s(R.string.boot_disk):Lang.s(R.string.disk));
             disk.setText(g.vm()?(g.diskMax>0?Fmt.bytes(g.diskMax):"—"):Fmt.usage(used,g.diskMax));
             diskBar.update(Fmt.ratio(used,g.diskMax),BLUE);
             bound=g;
@@ -412,7 +426,56 @@ final class Board extends Ui {
 
     private void open(Cluster.Item item) {
         dismiss();
-        details=new Details(host,client,data,item);
+        details=new Details(host,client,data,item,()->{
+            if(item.host()) create(item.node);
+            else manage(item);
+        },()->manageNode(item.node));
+    }
+
+    void manageNode(String node) {
+        if(!ready()) return;
+        if(!knownOnline(node)) {
+            operation(Lang.s(R.string.the_node_is_unavailable),RED);
+            return;
+        }
+        operations=new NodeSettings(host,this,node);
+    }
+
+    void operation(String text,int color) {
+        taskText=text;
+        taskColor=color;
+        taskBanner.setVisibility(text==null?View.GONE:View.VISIBLE);
+        taskBanner.setText(text);
+        taskBanner.setTextColor(color);
+        press(taskBanner,CARD,10,BORDER,()->{if(!working) operation(null,TEXT);});
+    }
+
+    private boolean ready() {
+        if(working || data==null || error!=null) {
+            Toast.makeText(a,working?Lang.s(R.string.wait_for_the_previous_task_to):Lang.s(R.string.refresh_the_cluster_data_before_continuing),Toast.LENGTH_LONG).show();
+            return false;
+        }
+        dismiss();
+        operation(null,TEXT);
+        return true;
+    }
+
+    void manage(Cluster.Item item) {
+        if(!ready()) return;
+        if(!knownOnline(item.node)) {
+            operation(Lang.s(R.string.the_node_is_unavailable),RED);
+            return;
+        }
+        operations=new Manage(host,this,item);
+    }
+
+    private void create(String node) {
+        if(!ready()) return;
+        if(node!=null && !knownOnline(node)) {
+            operation(Lang.s(R.string.the_selected_node_is_unavailable),RED);
+            return;
+        }
+        operations=new Provision(host,this,data,node);
     }
 
     void updateLabels() {
@@ -424,7 +487,7 @@ final class Board extends Ui {
         dismiss();
         LinearLayout menu=pad(col(),16,18);
         menu.setBackground(round(PANEL,18,BORDER));
-        menu.addView(title("WYBIERZ WIDOK"));
+        menu.addView(title(Lang.s(R.string.select_view)));
         gap(menu,8);
         menuOptions=col();
         boolean compact=height()<435;
@@ -440,13 +503,13 @@ final class Board extends Ui {
         gap(menu,10);
         line(menu);
         gap(menu,10);
-        menu.addView(button("Ustawienia",false,this::settings));
+        menu.addView(button(Lang.s(R.string.settings),false,this::settings));
         gap(menu,8);
         updateButton=button("",false,() -> { dismiss(); host.updates.open(); });
         updateLabels();
         menu.addView(updateButton);
         gap(menu,8);
-        TextView exit=button("Wyloguj się",false,() -> host.logout(null));
+        TextView exit=button(Lang.s(R.string.sign_out),false,() -> host.logout(null));
         exit.setTextColor(RED);
         menu.addView(exit);
         gap(menu,10);
@@ -482,7 +545,7 @@ final class Board extends Ui {
             render();
             if (grid!=null) grid.setSelection(0);
         });
-        grow(opt,single(txt(n==null?"Cały klaster":n.name,16,active?GOLD:TEXT,true)));
+        grow(opt,single(txt(n==null?Lang.s(R.string.entire_cluster):n.name,16,active?GOLD:TEXT,true)));
         if (n!=null) opt.addView(status(n));
         if (active) { gap(opt,8); opt.addView(txt("✓",17,GOLD,true)); }
         add(l,pad(opt,12,0),FILL,52,0);
@@ -495,9 +558,14 @@ final class Board extends Ui {
         scroll.setBackground(round(PANEL,18,BORDER));
         LinearLayout box=pad(col(),22,22);
         scroll.addView(box);
-        box.addView(txt("Ustawienia",23,TEXT,true));
+        box.addView(txt(Lang.s(R.string.settings),23,TEXT,true));
         gap(box,16);
-        box.addView(title("ODŚWIEŻANIE"));
+        box.addView(title(Lang.s(R.string.app_language)));
+        gap(box,8);
+        String[] language={Lang.english()?"en":"pl"};
+        box.addView(new Languages(host).selector(code->language[0]=code));
+        gap(box,16);
+        box.addView(title(Lang.s(R.string.refresh_interval)));
         gap(box,8);
         int[] values={5,10,20,30,60};
         LinearLayout rates=row();
@@ -521,7 +589,7 @@ final class Board extends Ui {
         box.addView(rates);
         gap(box,10);
         String[] keys={"hide","full","awake","icons"};
-        String[] labels={"Ukryj wyłączone VM i CT","Pełny ekran","Nie wygaszaj ekranu","Pobieraj ikony projektów"};
+        String[] labels={Lang.s(R.string.hide_stopped_vms_and_cts),Lang.s(R.string.full_screen),Lang.s(R.string.keep_screen_on),Lang.s(R.string.download_project_icons)};
         Switch[] switches=new Switch[keys.length];
         for (int i=0;i<keys.length;i++) {
             Switch toggle=new Switch(a);
@@ -532,12 +600,22 @@ final class Board extends Ui {
             add(box,toggle,FILL,52,0);
             switches[i]=toggle;
         }
-        box.addView(small("Ikony z selfh.st/icons (CC BY 4.0) przez jsDelivr. Do sieci trafia identyfikator rozpoznanej usługi."));
+        box.addView(small(Lang.s(R.string.icons_from_selfh_st_icons_cc)));
         gap(box,22);
-        box.addView(button("Zapisz",true,() -> {
+        box.addView(button(Lang.s(R.string.save),true,() -> {
             SharedPreferences.Editor edit=prefs.edit().putInt("seconds",interval[0]);
             for(int i=0;i<keys.length;i++) edit.putBoolean(keys[i],switches[i].isChecked());
-            edit.apply();
+            boolean changed=Lang.english()!=language[0].equals("en");
+            if(changed && working) {
+                Toast.makeText(a,Lang.s(R.string.wait_for_the_previous_task_to),Toast.LENGTH_LONG).show();
+                return;
+            }
+            edit.putString("language",language[0]).apply();
+            if(changed) {
+                host.configureLanguage(language[0]);
+                taskText=null;
+                error=null;
+            }
             layout();
             host.refresh();
         }));

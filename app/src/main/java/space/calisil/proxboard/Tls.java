@@ -17,7 +17,7 @@ final class Tls {
     static final class Untrusted extends IOException {
         final String fingerprint;
         Untrusted(String value) {
-            super("Certyfikat nie jest zaufany.");
+            super(Lang.s(R.string.the_certificate_is_not_trusted));
             fingerprint = value;
         }
     }
@@ -72,7 +72,7 @@ final class Tls {
         } catch (IOException ignored) {
             if (capture.presented != null) return new Untrusted(capture.presented);
         }
-        throw new IOException("Nie udało się potwierdzić ważności certyfikatu. Sprawdź datę tabletu i serwera.");
+        throw new IOException(Lang.s(R.string.could_not_verify_certificate_validity_check));
     }
 
     static void apply(HttpsURLConnection connection, String pin) throws IOException {

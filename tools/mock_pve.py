@@ -7,6 +7,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
+from mock_control import GuestFixture, Problem
 
 G = 1024**3
 
@@ -44,9 +45,29 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def do_PUT(self):
+        return self.change("PUT")
+
+    def do_DELETE(self):
+        return self.change("DELETE")
+
+    def change(self, method):
+        if self.headers.get("Cookie") != "PVEAuthCookie=PVE:viewer:fixture" or self.mode()=="expired":
+            return self.reply(None,401)
+        if self.headers.get("CSRFPreventionToken") != "dummy":
+            return self.reply(None,403)
+        form = parse_qs(self.rfile.read(int(self.headers.get("Content-Length",0))).decode(),keep_blank_values=True)
+        try:
+            data = fixture.write(method,self.path.removeprefix("/api2/json"),{k:v[0] for k,v in form.items()},self.mode())
+        except Problem as ex:
+            return self.reply(None,ex.args[0])
+        except (ValueError, KeyError, IndexError):
+            return self.reply(None,400)
+        self.reply(data)
+
     def do_POST(self):
         if self.path != "/api2/json/access/ticket":
-            return self.reply(None,404)
+            return self.change("POST")
         form = parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode())
         user = form.get("username", [""])[0]
         password = form.get("password", [""])[0]
@@ -58,7 +79,7 @@ class Handler(BaseHTTPRequestHandler):
             password = "demo"
         if password not in ("demo", "PVE:viewer:fixture", "a& +#=?!"):
             return self.reply(None,401)
-        self.reply({"username":user, "ticket":"PVE:viewer:fixture", "CSRFPreventionToken":"dummy"})
+        self.reply({"username":user, "ticket":"PVE:viewer:fixture", "CSRFPreventionToken":"" if self.mode()=="nocsrf" else "dummy"})
 
     def do_GET(self):
         path = self.path.split("?",1)[0].removeprefix("/api2/json")
@@ -70,15 +91,15 @@ class Handler(BaseHTTPRequestHandler):
         if mode == "down":
             return self.reply(None,503)
         if path == "/cluster/resources":
-            return self.reply(resources(mode))
+            return self.reply(fixture.resources(resources(mode)))
+        if path.startswith("/cluster/nextid") or path.endswith(("/config","/status/current","/network","/time","/dns")) or "/storage" in path or "/tasks/" in path:
+            try:
+                return self.reply(fixture.get(self.path.removeprefix("/api2/json"),mode))
+            except Problem as ex:
+                return self.reply(None,ex.args[0])
         if path.endswith("/status"):
             return self.reply(dict(cpuinfo=dict(model="AMD Ryzen 5 5600G",cores=6,sockets=1,mhz=3650),
                                    loadavg=["1.15","0.85","0.76"],swap=dict(total=4*G,used=G//4),pveversion="PVE test"))
-        if path.endswith("/status/current"):
-            return self.reply(dict(netin=4*G,netout=2*G,diskread=G,diskwrite=G//4))
-        if path.endswith("/config"):
-            return self.reply(dict(ostype="debian",onboot=1,cores=4,agent="enabled=1",scsi0="fast:vm-test,size=128G")
-                              if "/qemu/" in path else dict(ostype="debian",cores=4,rootfs="fast:rootfs,size=128G"))
         if path.endswith("/rrddata"):
             return self.reply([dict(cpu=.25+.11*math.sin(i/2)+.08*math.sin(i*2),mem=G*(12+math.cos(i/3))/7,maxmem=4*G)
                                for i in range(60)])
@@ -99,6 +120,7 @@ if __name__ == "__main__":
     parser.add_argument("--key", required=True)
     parser.add_argument("--state", type=Path, default=Path("build/fixture-mode"))
     args = parser.parse_args()
+    fixture = GuestFixture(resources(""))
     httpd = ThreadingHTTPServer(("127.0.0.1",8006),Handler)
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     tls.load_cert_chain(args.cert,args.key)

@@ -55,11 +55,11 @@ final class ReleaseFeed {
     static String message(Exception ex) {
         if (ex instanceof Status) {
             int status=((Status)ex).code;
-            if (status==404) return "GitHub nie zwrócił jeszcze publicznego wydania.";
-            if (status==403 || status==429) return "GitHub ograniczył liczbę zapytań. Spróbuj później.";
-            return "GitHub zwrócił błąd HTTP "+status+".";
+            if (status==404) return Lang.s(R.string.github_has_not_returned_a_public);
+            if (status==403 || status==429) return Lang.s(R.string.github_rate_limit_reached_try_again);
+            return Lang.s(R.string.github_returned_http)+status+".";
         }
-        if (ex instanceof IOException) return "Nie udało się połączyć z GitHubem. Sprawdź dostęp do internetu.";
-        return "Nie udało się odczytać danych wydania z GitHuba.";
+        if (ex instanceof IOException) return Lang.s(R.string.unable_to_connect_to_github_check);
+        return Lang.s(R.string.could_not_read_github_release_information);
     }
 }

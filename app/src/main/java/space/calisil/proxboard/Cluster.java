@@ -31,7 +31,7 @@ final class Cluster {
         boolean vm() { return "qemu".equals(type); }
         boolean live() { return "online".equals(status) || "running".equals(status); }
         String id() { return type + "/" + (host() ? node : vmid); }
-        String label() { return host() ? "Węzeł" : (vm() ? "VM " : "CT ") + vmid; }
+        String label() { return host() ? Lang.s(R.string.node) : (vm() ? "VM " : "CT ") + vmid; }
         String path() { return "/nodes/" + node + (host() ? "" : "/" + type + "/" + vmid); }
     }
 

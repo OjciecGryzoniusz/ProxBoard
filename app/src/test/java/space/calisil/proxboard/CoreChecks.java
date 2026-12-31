@@ -50,8 +50,180 @@ public final class CoreChecks {
         return new Cluster.Item(active?"lxc":"qemu",name,"app",id,active?"running":"stopped",false,0,1,1,2,2,20,0);
     }
 
+    static void rejects(Runnable attempt) {
+        try {
+            attempt.run();
+            throw new AssertionError("Invalid change accepted");
+        } catch (IllegalArgumentException ok) { n++; }
+    }
+
+    static void management() {
+        Cluster.Item ct=guest("node-a",101,true), vm=guest("node-b",111,false);
+        Map<String,String> c=new HashMap<>();
+        c.put("digest","first"); c.put("memory","2048"); c.put("cores","2");
+        c.put("rootfs","fast:subvol-101-disk-0,size=8G");
+        c.put("mp0","/srv/docs,mp=/mnt/docs,size=10G");
+        c.put("mp2","volume=fast:subvol-101-disk-1,mp=/mnt/music,size=1536M");
+        Map<String,String> v=new HashMap<>();
+        v.put("digest","second"); v.put("memory","current=4096,max=8192");
+        v.put("balloon","2048"); v.put("sockets","2"); v.put("cores","4"); v.put("vcpus","4");
+        v.put("scsi0","file=fast:vm-111-disk-0,size=1.5T");
+        v.put("scsi2","fast:vm-111-cloudinit,size=4M");
+        v.put("ide2","local:iso/os.iso,media=cdrom,size=5G");
+        v.put("sata3","/dev/sdc,size=64G");
+        GuestPlan res=GuestPlan.resources(ct,c,"3072","3","0","0");
+        check("PUT".equals(res.method) && res.path.equals("/nodes/node-a/lxc/101/config"),"target CT config");
+        check(res.params.size()==4 && res.params.get("digest").equals("first") && res.params.get("memory").equals("3072")
+                && res.params.get("cores").equals("3") && res.params.get("swap").equals("0"),"CT swap and limits");
+        check(!res.risk && GuestPlan.resources(ct,c,"512","2","512","0").risk,"RAM decrease needs acknowledgement");
+        res=GuestPlan.resources(ct,c,"2048","","512","0");
+        check(res.params.size()==2 && "cores".equals(res.params.get("delete")),"remove only CT core cap");
+        res=GuestPlan.resources(vm,v,"6144","4","","0");
+        check(res.params.size()==2 && "current=6144,max=8192".equals(res.params.get("memory")),"preserve extra memory keys");
+        rejects(()->GuestPlan.resources(ct,c,"2048","2","512","0"));
+        rejects(()->GuestPlan.resources(ct,c,"2048","-1","512","0"));
+        rejects(()->GuestPlan.resources(ct,c,"2048","2","1.5","0"));
+        rejects(()->GuestPlan.resources(vm,v,"1024","4","","0"));
+        rejects(()->GuestPlan.resources(vm,v,"4096","1","","0"));
+        rejects(()->GuestPlan.resources(vm,v,"4096","","","0"));
+        rejects(()->GuestPlan.resources(ct,Collections.emptyMap(),"4096","2","0","0"));
+        check("1.5".equals(GuestPlan.resources(ct,c,"2048","2","512","1,5").params.get("cpulimit")),"Polish decimal cap");
+        rejects(()->GuestPlan.resources(ct,c,"2048","2","512","NaN"));
+        rejects(()->GuestPlan.resources(ct,c,"2048","2","512","8192.1"));
+        rejects(()->GuestPlan.resources(ct,c,"2048","2","512","1e3"));
+        check(GuestPlan.disks(false,c).size()==2 && GuestPlan.disks(false,c).get(0).key.equals("rootfs"),"managed mounts only");
+        check(GuestPlan.disks(true,v).size()==1 && GuestPlan.disks(true,v).get(0).bytes==(1536L<<30),"VM data disks only");
+        check(GuestPlan.capacity("1536M")==1610612736L && GuestPlan.capacity("8Gi")<0,"capacity units");
+        GuestPlan grow=GuestPlan.resize(ct,c,"mp2","2");
+        check(grow.method.equals("PUT") && grow.path.equals("/nodes/node-a/lxc/101/resize") && grow.risk,"LXC resize");
+        check(grow.params.get("size").equals("2G") && grow.params.get("disk").equals("mp2")
+                && grow.params.get("digest").equals("first"),"absolute size, exact slot and digest");
+        for(String bad:Arrays.asList("0","7","8","+5","9223372036854775808","8.5"))
+            rejects(()->GuestPlan.resize(ct,c,"rootfs",bad));
+        rejects(()->GuestPlan.resize(ct,c,"mp0","30"));
+        rejects(()->GuestPlan.resize(vm,v,"ide2","100"));
+        rejects(()->GuestPlan.resize(vm,v,"scsi0","1536"));
+        check(GuestPlan.resize(vm,v,"scsi0","1537").path.equals("/nodes/node-b/qemu/111/resize"),"VM resize");
+        check("fast:8,mp=/mnt/files".equals(GuestPlan.addDisk(ct,c,"fast","8","/mnt/files").params.get("mp1")),"free mp slot");
+        check("fast:24".equals(GuestPlan.addDisk(vm,v,"fast","24","").params.get("scsi1")),"free scsi slot");
+        for(String bad:Arrays.asList("/mnt/docs","/mnt/music","/mnt/../etc","/mnt/..","/mnt/dir,ro=1","/home","/mnt/"))
+            rejects(()->GuestPlan.addDisk(ct,c,"fast","8",bad));
+        rejects(()->GuestPlan.addDisk(ct,c,"fast,ro=1","8","/mnt/data"));
+        for(GuestPlan.Power action:GuestPlan.Power.values()) {
+            String state=action==GuestPlan.Power.START?"stopped":action==GuestPlan.Power.RESUME?"paused":"running";
+            GuestPlan p=GuestPlan.power(vm,state,action);
+            check(p.method.equals("POST") && p.params.isEmpty() && p.path.endsWith("/status/"+action.endpoint),"VM "+action);
+            rejects(()->GuestPlan.power(ct,"unknown",action));
+        }
+        GuestPlan reset=GuestPlan.power(ct,"running",GuestPlan.Power.RESET);
+        check(reset.risk && reset.hardRestartCT() && reset.path.endsWith("/status/stop"),"CT reset starts with stop");
+        check(!GuestPlan.power(vm,"running",GuestPlan.Power.RESET).hardRestartCT(),"direct VM reset");
+        check(GuestPlan.Power.RESUME.allowed(false,"stopped") && !GuestPlan.Power.RESUME.allowed(true,"stopped"),"CT checkpoint");
+        rejects(()->GuestPlan.power(ct,"running",GuestPlan.Power.START));
+        rejects(()->GuestPlan.power(vm,"stopped",GuestPlan.Power.STOP));
+        rejects(()->GuestPlan.power(node("host",4,0,"online"),"running",GuestPlan.Power.STOP));
+        String tpl="local:vztmpl/os.tar.zst", iso="nas:iso/os.iso";
+        GuestPlan a=GuestPlan.create("node-b",false,"204","test.ct","1","1024","fast","8",tpl,"vmbr9");
+        check(a.create && a.method.equals("POST") && a.path.equals("/nodes/node-b/lxc") && a.id==204,"create on selected node");
+        check(a.params.get("unprivileged").equals("1") && a.params.get("ostemplate").equals(tpl)
+                && a.params.get("rootfs").equals("fast:8") && a.params.get("net0").contains("bridge=vmbr9,ip=dhcp"),"CT template and bridge");
+        check(!a.params.containsKey("password") && !a.params.containsKey("start") && !a.params.containsKey("force"),"no secrets, autostart or overwrite in plan");
+        GuestPlan b=GuestPlan.create("node-a",true,"205","linux","2","2048","fast","32",iso,"");
+        check(b.path.equals("/nodes/node-a/qemu") && b.params.get("scsi0").equals("fast:32")
+                && b.params.get("ide2").equals(iso+",media=cdrom") && b.params.get("boot").equals("order=scsi0;ide2"),"VM ISO installer");
+        check(!b.params.containsKey("net0") && !b.params.containsKey("start"),"offline VM");
+        check(!GuestPlan.create("a",true,"300","vm","1","512","fast","8","","").params.containsKey("ide2"),"optional ISO");
+        for(String bad:Arrays.asList("99","1000000000","/101","abc",""))
+            rejects(()->GuestPlan.create("a",false,bad,"ct","1","512","fast","8",tpl,""));
+        for(String bad:Arrays.asList("","..","-host","test.","a b","a/b","a\nb"))
+            rejects(()->GuestPlan.create("a",false,"300",bad,"1","512","fast","8",tpl,""));
+        rejects(()->GuestPlan.create("a/b",true,"300","vm","1","512","fast","8",iso,""));
+        rejects(()->GuestPlan.create("a",true,"300","vm","1","512","fast","8",tpl,""));
+        rejects(()->GuestPlan.create("a",false,"300","ct","1","512","fast","8","",""));
+        rejects(()->GuestPlan.create("a",true,"300","vm","1","512","fast","8",iso+",foo",""));
+        rejects(()->GuestPlan.create("a",false,"300","ct","1","512","fast","8",tpl,"test,tag=2"));
+    }
+
+    static int count() { return n; }
+    static void bilingual() {
+        check(Lang.s(GuestPlan.Power.RESET.label).equals("Hard reset"),"switch power labels at runtime");
+        check(Fmt.state("running").equals("Running") && Fmt.uptime(3800).contains(" h "),"English state and uptime");
+        check(Fmt.usage(1L<<29,1L<<30).equals("0.5 / 1 GiB"),"English decimal point");
+        check(GuestPlan.remove(guest("node",123,true),Collections.singletonMap("digest","v"),"stopped",false).title.equals("Delete CT"),"English action");
+        check(GuestPlan.power(guest("node",123,true),"running",GuestPlan.Power.STOP).summary.contains("immediately"),"English warning");
+        check(Lang.s(R.string.node_settings).equals("Node settings"),"node labels");
+        check(Lang.s(R.string.check_your_username_password_login_realm).startsWith("Check"),"English login failure");
+    }
+
+    static void settingsAndDeletion() {
+        Cluster.Item ct=guest("node-a",111,true),vm=guest("node-b",211,false);
+        Map<String,String> c=new HashMap<>();
+        c.put("digest","old");
+        GuestPlan remove=GuestPlan.remove(ct,c,"stopped",false);
+        check(remove.path.equals("/nodes/node-a/lxc/111") && remove.removing() && !remove.create && remove.risk && remove.params.isEmpty(),"narrow CT DELETE");
+        check(remove.confirms("111","app") && !remove.confirms("0111","app") && !remove.confirms("111","App") && !remove.confirms("112","app"),"typed confirmation");
+        GuestPlan delvm=GuestPlan.remove(vm,c,"stopped",false);
+        check(delvm.path.equals("/nodes/node-b/qemu/211") && delvm.method.equals("DELETE") && delvm.params.isEmpty(),"VM DELETE without purge");
+        for(Cluster.Item g:Arrays.asList(ct,vm)) {
+            for(String s:Arrays.asList("running","paused","suspended","unknown",""))rejects(()->GuestPlan.remove(g,c,s,false));
+            rejects(()->GuestPlan.remove(g,c,"stopped",true));
+            rejects(()->GuestPlan.remove(g,Collections.emptyMap(),"stopped",false));
+            for(String key:Arrays.asList("protection","template","lock")) {
+                c.put(key,"1");
+                rejects(()->GuestPlan.remove(g,c,"stopped",false));c.remove(key);
+            }
+        }
+        rejects(()->GuestPlan.remove(node("host",4,0,"online"),c,"stopped",false));
+        rejects(()->GuestPlan.remove(guest("a/b",120,true),c,"stopped",false));
+        rejects(()->GuestPlan.remove(new Cluster.Item("lxc","node","",120,"stopped",false,0,1,1,2,1,2,0),c,"stopped",false));
+        c.put("hostname","app");
+        c.put("startup","order=4,up=20,down=90");
+        GuestPlan startup=Options.startup(ct,c,true,true,"4","20","90");
+        check(startup.params.size()==3 && "1".equals(startup.params.get("protection")) &&
+                "1".equals(startup.params.get("onboot")) && startup.params.containsKey("digest"),"minimal options");
+        c.put("protection","1");
+        GuestPlan restore=Options.startup(ct,c,false,false,"","","");
+        check(restore.risk && "startup".equals(restore.params.get("delete")) && "0".equals(restore.params.get("protection")),"explicit protection removal");
+        rejects(()->Options.startup(ct,c,false,true,"4","20","90"));
+        rejects(()->Options.startup(ct,c,true,true,"4","-1",""));
+        check(Options.general(ct,c,"app","demo;server","a\nb").params.get("description").equals("a\nb"),"notes preserve lines");
+        rejects(()->Options.general(ct,c,"bad host","",""));
+        rejects(()->Options.general(ct,c,"app","tag=bad",""));
+        check(Options.dns(ct,c,"192.0.2.1,2001:db8::1","example.org").params.get("nameserver").equals("192.0.2.1 2001:db8::1"),"IPv4 / IPv6 DNS");
+        rejects(()->Options.dns(vm,c,"192.0.2.1",""));
+        rejects(()->Options.dns(ct,c,"dns.example",""));
+        rejects(()->Options.dns(ct,c,"1.2.3.400",""));
+        rejects(()->Options.dns(ct,c,"fe80::not-ip",""));
+        c.put("net0","name=eth0,bridge=vmbr7,hwaddr=02:00:00:00:00:01,ip=dhcp,ip6=auto,rate=20,type=veth");
+        GuestPlan net=Options.network(ct,c,"net0","vmbr7","192.0.2.2/24","192.0.2.1","21",true);
+        String raw=net.params.get("net0");
+        check(net.risk && raw.contains("rate=20") && raw.contains("hwaddr=02:00:00:00:00:01") &&
+                raw.contains("ip6=auto") && raw.contains("firewall=1") && raw.contains("tag=21"),"preserve NIC fields");
+        rejects(()->Options.network(ct,c,"net1","vmbr7","dhcp","","",false));
+        rejects(()->Options.network(ct,c,"net0","a,tag=2","dhcp","","",false));
+        rejects(()->Options.network(ct,c,"net0","vmbr7","dhcp","192.0.2.1","",false));
+        rejects(()->Options.network(ct,c,"net0","vmbr7","bad/24","","",false));
+        rejects(()->Options.network(ct,c,"net0","vmbr7","192.0.2.2/33","","",false));
+        rejects(()->Options.network(ct,c,"net0","vmbr7","dhcp","","4095",false));
+        Map<String,String> n=new HashMap<>();
+        n.put("digest","node-version");n.put("wakeonlan","02:00:00:00:02:01,bind-interface=vmbr7");
+        NodePlan p=NodePlan.settings("test",n,"abc","45","80","02:00:00:00:02:02");
+        check(p.path.equals("/nodes/test/config") && p.method.equals("PUT") && p.params.get("digest").equals("node-version"),"node PUT digest");
+        check(p.params.get("wakeonlan").contains("bind-interface=vmbr7") && p.risk,"preserve WOL options");
+        rejects(()->NodePlan.settings("test",n,"","301","",""));
+        rejects(()->NodePlan.settings("test",n,"","","101",""));
+        rejects(()->NodePlan.settings("test",n,"","","","not-mac"));
+        rejects(()->NodePlan.path("test","reboot"));
+        rejects(()->NodePlan.time("test",n,"invalid/zone"));
+        check(NodePlan.time("test",n,"Europe/Warsaw").params.size()==1,"timezone only");
+        rejects(()->NodePlan.dns("test",n,"","","192.0.2.1",""));
+        rejects(()->NodePlan.dns("test",n,"","192.0.2.1","","192.0.2.2"));
+        check(NodePlan.dns("test",n,"corp.test","192.0.2.1","::1","").path.equals("/nodes/test/dns"),"replace node DNS");
+    }
     public static void main(String[] args) {
+        settingsAndDeletion();
         releases();
+        management();
         check(Address.normalize(" 10.1.2.3 ").equals("https://10.1.2.3:8006"),"IPv4");
         check(Address.normalize("cluster.test").equals("https://cluster.test"),"proxy");
         check(Address.normalize("https://cluster.test:9443/#v1:0:18").equals("https://cluster.test:9443"),"UI fragment");

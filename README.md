@@ -1,12 +1,46 @@
 # ProxBoard
 
-Polski panel do monitorowania Proxmox VE na urządzeniu z Androidem 8.0 lub nowszym.
+**Panel Proxmox VE na tablety i telefony z Androidem 8.0 lub nowszym.** Na jednym ekranie sprawdzisz kondycję klastra, obciążenie węzłów i stan usług. Dotknij kafelka, aby zobaczyć wykresy, zmienić zasoby lub uruchomić kontener LXC (CT) albo maszynę wirtualną (VM).
 
-**[Pobierz ProxBoard 1.0.0 na Androida](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v1.0.0/ProxBoard-1.0.0.apk)** · [Wszystkie wydania i sumy kontrolne](https://github.com/OjciecGryzoniusz/ProxBoard/releases)
+**[Pobierz APK 2.0.0](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.0.0/ProxBoard-2.0.0.apk)** · [Wydania i sumy kontrolne](https://github.com/OjciecGryzoniusz/ProxBoard/releases) · [Pierwsze połączenie](#pierwsze-połączenie) · [Roadmap](#roadmap)
 
-![Widok klastra w ProxBoard na tablecie z Androidem 9](docs/panel.png)
+![Panel klastra z węzłami po lewej i kafelkami CT oraz VM po prawej](docs/panel.png)
 
-*Zrzut z emulatora 1280 × 800. Nazwy i odczyty pochodzą z symulatora API, a ikony z testowej pamięci podręcznej. Aplikacja nie zawiera przykładowego klastra.*
+*Widok tabletu 1280 × 800 z Androidem 8. Dane na zrzutach pochodzą z symulatora API. Po zalogowaniu aplikacja pobierze listę węzłów i usług z Twojego Proxmoxa.*
+
+## Podstawowe funkcjonalności
+
+| Obszar | Co możesz zrobić |
+| --- | --- |
+| Połączenie z PVE | Zaloguj się przez HTTPS, podając domenę lub adres IP, login i hasło. Wybierz domenę logowania z serwera i w razie potrzeby podaj kod TOTP. |
+| Klaster i węzły | Przełączaj widok między całym klastrem a jednym węzłem. Sprawdzaj stan węzłów, CPU, RAM, czas pracy i miejsce w magazynach. |
+| Kafelki CT i VM | Rozpoznawaj usługi po ikonach dopasowanych do nazw. Po dotknięciu kafelka zobaczysz dyski, sieć oraz historię CPU i RAM z godziny, doby, tygodnia lub miesiąca. |
+| Sterowanie | Uruchamiaj, wyłączaj, restartuj, wstrzymuj i wznawiaj CT i VM. W razie potrzeby możesz wymusić zatrzymanie albo twardy reset. |
+| Zasoby | Zmieniaj liczbę rdzeni, limit CPU, przydział RAM i swap kontenera. Powiększaj dyski oraz dodawaj wolumeny CT i dyski VM. |
+| Konfiguracja | Edytuj nazwy, notatki, etykiety, autostart, kolejność i ochronę przed usunięciem. W CT skonfigurujesz też DNS, IPv4, most, VLAN i zaporę interfejsu. |
+| Tworzenie i usuwanie | Utwórz CT z szablonu lub VM z ISO albo z pustym dyskiem. Usunięcie wyłączonego CT lub VM wymaga przepisania ID i nazwy oraz potwierdzenia ryzyka. |
+| Ustawienia węzła | Zmień DNS, strefę czasową, notatki, opóźnienie startu gości, cel zużycia RAM dla ballooningu i adres MAC dla Wake-on-LAN. |
+| Panel na tablecie | Wybierz polski lub angielski, interwał odświeżania, pełny ekran, blokadę wygaszania i widoczność wyłączonych CT i VM. |
+| Aktualizacje | Sprawdzaj stabilne wydania na GitHubie ręcznie lub raz dziennie. Pobierz APK i zatwierdź instalację w Androidzie. |
+
+**Przed pierwszą zmianą** sprawdź nazwę, ID i węzeł. Dostępność działań zależy od uprawnień konta i wersji PVE. Do stałego wyświetlania danych na tablecie warto użyć konta tylko do odczytu.
+
+## Roadmap
+
+Propozycje dalszego rozwoju w sugerowanej kolejności. Zakres i terminy pozostają otwarte.
+
+- **Wygodniejsza obsługa większych klastrów** — wyszukiwanie po nazwie i ID, ulubione kafelki oraz filtry stanu.
+- **Monitoring i alerty** — powiadomienia o niedostępnym węźle, wysokim zużyciu RAM i małej ilości wolnego miejsca w magazynie.
+- **Zadania i kopie zapasowe** — dziennik zadań klastra, podgląd ostatnich kopii oraz obsługa migawek CT i VM.
+- **Praca z wieloma serwerami** — profile połączeń, przełączanie klastrów i migracja CT lub VM między węzłami.
+
+## Instalacja
+
+1. Pobierz plik [ProxBoard-2.0.0.apk](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.0.0/ProxBoard-2.0.0.apk) z GitHub Releases. Archiwa „Source code” zawierają kod do samodzielnej kompilacji.
+2. Otwórz APK na urządzeniu z Androidem 8.0 lub nowszym i potwierdź instalację. Jeśli masz już wersję 1.0.0 z tego projektu, możesz ją zaktualizować bez odinstalowywania.
+3. Wybierz język, połącz się z serwerem i otwórz menu **☰** w lewym dolnym rogu.
+
+[Podpisane wydanie 2.0.0](https://github.com/OjciecGryzoniusz/ProxBoard/releases/tag/v2.0.0) · [Suma SHA-256](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.0.0/ProxBoard-2.0.0.apk.sha256)
 
 ## Pierwsze połączenie
 
@@ -16,7 +50,7 @@ Polski panel do monitorowania Proxmox VE na urządzeniu z Androidem 8.0 lub nows
 4. Podaj login i hasło. Wybierz domenę logowania pobraną z serwera albo użyj pełnego loginu, np. `monitor@pve`. Pełny login ma pierwszeństwo. Aplikacja obsługuje drugi krok TOTP. Logowanie przez przeglądarkowy SSO i klucze WebAuthn nie jest obsługiwane.
 5. Otwórz żółte menu w lewym dolnym rogu. **Cały klaster** pokazuje wszystkie widoczne węzły. Wybór pojedynczego węzła filtruje podsumowanie, magazyny, VM i CT.
 
-Do monitorowania najlepiej użyć osobnego konta z uprawnieniami odczytu. Widoczność zasobów zależy od ACL Proxmoxa, w szczególności `Sys.Audit`, `VM.Audit` i `Datastore.Audit`. Dodatkowe dane, np. z agenta gościa, mogą wymagać osobnych uprawnień. Aplikacja nie oferuje operacji zmieniających konfigurację ani stan maszyn.
+Do monitorowania najlepiej użyć osobnego konta z uprawnieniami odczytu. Widoczność zasobów zależy od ACL Proxmoxa, w szczególności `Sys.Audit`, `VM.Audit` i `Datastore.Audit`. Dodatkowe dane, np. z agenta gościa, mogą wymagać osobnych uprawnień.
 
 ## Co pokazuje panel
 
@@ -27,17 +61,84 @@ Do monitorowania najlepiej użyć osobnego konta z uprawnieniami odczytu. Widocz
 - Dla węzła sekcja magazynów pokazuje wykorzystanie i wolne miejsce. Nośniki fizyczne są osobną listą z modelem, pojemnością i stanem, o ile serwer udostępnia te dane.
 - W ustawieniach można wybrać odświeżanie co 5, 10, 20, 30 lub 60 sekund, pełny ekran, blokadę wygaszania, ikony usług oraz ukrycie zatrzymanych VM i CT. Po przejściu do tła pobieranie cykliczne jest wstrzymywane.
 
+## Wybór języka
+
+Przy pierwszym uruchomieniu lub po aktualizacji z wersji bez wyboru języka wybierz **Polski** lub **English**. Wybór pozostaje na urządzeniu po zamknięciu aplikacji. Język możesz też zmienić na ekranie logowania i w panelu przez **☰ → Ustawienia → Język aplikacji → Zapisz**. Aktywna sesja PVE i wybrany węzeł pozostają bez zmian. Nazwy zasobów, notatki z PVE i treść opisu wydania z GitHuba zachowują oryginalną pisownię.
+
+To switch to English, choose **English** on the first screen or open **☰ → Ustawienia → Język aplikacji → English → Zapisz**. After signing in, tap a guest tile and choose **Manage CT** or **Manage VM**. To configure a server, tap its tile and select **Node settings**.
+
+[Wybór języka](docs/jezyk.png) · [Ustawienia aplikacji](docs/ustawienia.png) · [Panel w języku angielskim](docs/english.png)
+
+## Zarządzanie CT i VM
+
+Dotknij kafelka kontenera lub maszyny, a następnie **Zarządzaj CT** albo **Zarządzaj VM**. Na ekranie potwierdzenia sprawdź nazwę, ID i węzeł. Najpierw przetestuj operacje na jednorazowym gościu. Przy zmianach dysku sprawdź miejsce w magazynie i kopię zapasową.
+
+![Zarządzanie kontenerem w ProxBoard](docs/zarzadzanie.png)
+
+| Funkcja | Zachowanie |
+| --- | --- |
+| Start, Wyłącz, Restart | Start uruchamia wyłączonego gościa. Wyłącz i Restart proszą system o zamknięcie. Aplikacja nie przechodzi sama do wymuszonego zatrzymania. |
+| Wstrzymaj, Wznów | VM można wstrzymać w RAM i wznowić. Funkcja LXC jest eksperymentalna i wymaga obsługi zapisu stanu na węźle. Zapisany CT może być oznaczony jako wyłączony. Wybierz wtedy Wznów. |
+| Wymuś stop, Twardy reset | Ryzyko utraty danych. Dla VM aplikacja korzysta z polecenia reset. Dla CT czeka na pomyślny wynik zatrzymania, sprawdza jeszcze raz stan i konfigurację, po czym wysyła start. Twardy reset CT zarządzanego przez HA jest zablokowany. |
+| Procesor i pamięć | Zmień RAM w MiB, liczbę rdzeni, łączny limit czasu CPU i swap CT. W VM liczba rdzeni dotyczy jednego gniazda. Limit CPU równy 0 wyłącza ograniczenie, a 1,5 oznacza łączną moc półtora rdzenia. W CT puste pole liczby rdzeni usuwa ograniczenie liczby rdzeni. |
+| Dyski i przestrzeń | Powiększ wolumen zarządzany przez PVE lub dodaj kolejny. Podaj docelowy rozmiar w GiB. Przykładowo, aby przejść z 8 do 12 GiB, wpisz 12. Edytor nie pozwala usuwać ani zmniejszać pojedynczych dysków. |
+
+Edycja dysków obejmuje `rootfs` i zarządzane punkty montowania CT oraz dyski VM typu SCSI, VirtIO, SATA i IDE ze znanym rozmiarem. Aplikacja pomija m.in. napędy CD, Cloud-Init i katalogi hosta. Nowy wolumen CT montuje w pustym katalogu wskazanym przez użytkownika, np. `/mnt/dane`. Sprawdź wcześniej, czy katalog jest pusty. Montowanie przesłoni istniejące pliki. Sprawdź też ustawienia kopii zapasowych dodatkowych wolumenów. Nowy dysk VM używa pierwszego wolnego portu SCSI. Po powiększeniu dysku VM może być konieczne rozszerzenie partycji i systemu plików w gościu.
+
+Przed zapisem aplikacja ponownie pobiera konfigurację i stan. Zmiany konfiguracji i powiększenie dysku zawierają wersję konfiguracji (`digest`). Po rozpoczęciu operacji zamknięcie okna nie anuluje jej w PVE. Wynik pojawi się na panelu, dopóki sesja i proces aplikacji pozostają aktywne. Gdy połączenie zostanie przerwane, sprawdź stan i dziennik zadań w Proxmoxie przed ponowieniem. Twardy reset CT może w takiej sytuacji pozostawić wyłączony kontener. Niektóre zmiany sprzętu zaczynają działać po restarcie gościa.
+
+## Ustawienia kontenerów, maszyn i węzłów
+
+W oknie zarządzania gościem wybierz **Więcej ustawień**. Ustawienia zapisujesz osobno dla każdej sekcji. Przed potwierdzeniem zobaczysz, które wartości ulegną zmianie.
+
+- **CT i VM** pozwalają zmienić nazwę, etykiety, notatki, autostart, kolejność i opóźnienie startu, czas oczekiwania na zamknięcie oraz ochronę przed usunięciem. Wyłączenie ochrony wymaga dodatkowego potwierdzenia.
+- **CT** pozwalają też ustawić DNS i domeny wyszukiwania. Dla każdej istniejącej karty można zmienić most, tryb IPv4 (DHCP, manualny lub adres z prefiksem), bramę, VLAN oraz przełącznik zapory. Pozostałe właściwości, w tym MAC i ustawienia IPv6, pozostają bez zmian.
+- **Węzeł** wybierasz przez jego kafelek i **Ustawienia węzła**. Dostępne są notatki, opóźnienie autostartu gości, docelowe wykorzystanie RAM przez mechanizm ballooning w obsługiwanych wersjach PVE, adres MAC dla Wake-on-LAN, DNS i strefa czasowa. Zmiana dotyczy wyłącznie wskazanego węzła, również w widoku całego klastra. Błędne ustawienia DNS mogą zakłócić pracę wielu usług.
+
+Przed zapisem aplikacja ponownie odczytuje edytowaną sekcję. Jeżeli od otwarcia formularza ktoś ją zmienił, otwórz ustawienia ponownie i sprawdź wartości. Polecenia DNS i strefy czasowej nie oferują blokady wersji. Unikaj równoczesnej edycji z innego urządzenia.
+
+[Więcej ustawień CT](docs/opcje-ct.png) · [Opcje węzła](docs/wezel.png)
+
+## Usuwanie CT i VM
+
+**Usunięcie gościa jest trwałe.** Obejmuje jego wolumeny zarządzane przez PVE, migawki, uprawnienia i reguły zapory. Sprawdź kopię zapasową oraz nazwę węzła. Aplikacja nie tworzy kopii przed usunięciem.
+
+1. Wyłącz gościa. Jeśli kafelek zniknie, wyłącz ukrywanie zatrzymanych VM i CT w ustawieniach aplikacji. Otwórz **Zarządzaj CT** albo **Zarządzaj VM**.
+2. Przewiń do przycisku **Usuń CT** albo **Usuń VM**. Usuwanie jest zablokowane, jeśli CT lub VM działa, ma aktywną blokadę lub ochronę przed usunięciem albo podlega zarządzaniu przez HA. Aplikacja pomija szablony. Nie zatrzymuje automatycznie działającego gościa i nie wyłącza ochrony w trakcie usuwania.
+3. Sprawdź węzeł oraz nazwę i numer w nagłówku. Wpisz numer w polu **ID CT** lub **ID VM**. W polu **Nazwa CT** lub **Nazwa VM** przepisz nazwę z nagłówka. Zaznacz potwierdzenie ryzyka i zatwierdź usunięcie. Do tego momentu możesz anulować.
+4. Aplikacja ponownie sprawdzi stan i wersję konfiguracji przed wysłaniem pojedynczego żądania DELETE. PVE nie przyjmuje parametru `digest` dla tej operacji. Po wysłaniu trzeba poczekać na wynik zadania. Przy utracie połączenia sprawdź dziennik PVE przed podjęciem dalszych działań.
+
+ProxBoard nie wysyła parametrów `force`, `skiplock`, `purge` ani `destroy-unreferenced-disks`. Sprawdź pozostałe wpisy z tym ID w zadaniach klastra, zanim ponownie wykorzystasz numer.
+
+[Usuwanie CT](docs/usuwanie.png) · [Usuwanie VM](docs/usuwanie-vm.png)
+
+## Tworzenie CT i VM
+
+[Podgląd edycji zasobów](docs/zasoby.png) · [Kreator LXC](docs/kreator-lxc.png) · [Kreator VM](docs/kreator-vm.png)
+
+1. Wybierz **+ Utwórz** w panelu lub otwórz kafelek węzła i wybierz **+ Utwórz CT lub VM**. Wybierz typ i węzeł online. Aplikacja pobiera z PVE wolne ID, magazyny, dostępne pliki oraz aktywne mosty. Przy zmianie typu zachowuje wybrany węzeł.
+2. Ustaw nazwę, ID, CPU, RAM, rozmiar dysku i magazyn. Wybierz most albo opcję bez karty sieciowej.
+3. Dla CT wybierz dostępny szablon LXC i podaj hasło roota nowego kontenera. Powstanie nieuprzywilejowany kontener z DHCP po podłączeniu do mostu. Jeśli brakuje szablonu, pobierz go wcześniej w PVE do magazynu typu `vztmpl`.
+4. Dla VM kreator przygotuje maszynę Linux x86-64 z dyskiem SCSI i opcjonalną kartą VirtIO. Wybierz ISO z magazynu albo utwórz pustą VM i podłącz obraz później. System zainstaluj przez konsolę PVE.
+5. Sprawdź podsumowanie i potwierdź. Nowy gość pozostanie wyłączony. Jeśli w ustawieniach ukrywasz zatrzymanych gości, wyłącz filtr, aby zobaczyć kafelek.
+
+## Uprawnienia i logowanie
+
+Widoczność i dozwolone działania określa Proxmox. Konto używane na ogólnodostępnym ekranie do monitorowania może zachować wyłącznie uprawnienia odczytu. Do zarządzania używaj konta z uprawnieniami tylko do potrzebnych zasobów. Przykładowe uprawnienia to `VM.PowerMgmt`, `VM.Config.CPU`, `VM.Config.Memory` i `VM.Config.Disk`. Przy tworzeniu i przydzielaniu miejsca potrzebne mogą być m.in. `VM.Allocate`, `Datastore.AllocateSpace` oraz odpowiednie prawa do szablonu i sieci. Zakres zależy od konfiguracji i wersji PVE. Aplikacja nie nadaje uprawnień, nie omija blokad i nie zmienia polityki HA.
+
+Przy usuwaniu PVE sprawdza prawo `VM.Allocate` do danego gościa. Do edycji opcji lub sieci mogą być potrzebne m.in. `VM.Config.Options` i `VM.Config.Network`. Dla ustawień węzła serwer sprawdza `Sys.Audit` lub `Sys.Modify`. Zależnie od sekcji sprawdzenie dotyczy wybranego węzła albo ścieżki głównej `/`. Nie nadawaj szerszych uprawnień kontu używanemu tylko do wyświetlania danych.
+
 ## Aktualizacje
 
 1. Otwórz **Aktualizacje** na ekranie połączenia lub w menu ☰ w lewym dolnym rogu panelu. Do sprawdzenia wersji potrzebny jest internet. Możesz to zrobić bez logowania do PVE.
 2. Sprawdź aktualną i najnowszą wersję oraz opis zmian. Przez pięć minut aplikacja może korzystać z ostatniego odczytu. Przycisk **Sprawdź teraz** wymusza ponowne pobranie danych.
-3. Gdy pojawi się nowsze stabilne wydanie, wybierz **Pobierz APK**. Otwórz plik pobrany w przeglądarce i potwierdź aktualizację w Androidzie. Wersję 0.1.0 z poprzedniego testu można uaktualnić ręcznie plikiem z linku powyżej.
+3. Gdy pojawi się nowsze stabilne wydanie, wybierz **Pobierz APK**. Otwórz plik pobrany w przeglądarce i potwierdź aktualizację w Androidzie. Aktualizator porównuje numery publicznych wydań, np. 1.0.0 i 2.0.0.
 
 Opcja **Sprawdzaj raz dziennie** jest domyślnie wyłączona. Działa, gdy aplikacja jest na ekranie. Po błędzie sprawdzanie może zostać ponowione po godzinie. O nowym wydaniu informuje oznaczenie przy menu. ProxBoard wysyła zapytanie do publicznego API GitHuba bez danych logowania i adresu Proxmoxa. Ostatni pomyślny odczyt jest zapisywany na urządzeniu. Brak internetu nie blokuje monitorowania sieci lokalnej.
 
 ## Dane i prywatność
 
-Hasło jest wysyłane do `/access/ticket` w treści POST. Aplikacja przechowuje bilet sesji w pamięci procesu, próbuje go odnowić po 70 minutach i usuwa go z pamięci aplikacji po wylogowaniu. Na urządzeniu pozostają ostatni adres, zatwierdzone odciski, preferencje i pamięć podręczna ikon. Przekierowania HTTP są wyłączone. Adres panelu musi udostępniać API pod ścieżką `/api2/json`.
+Hasło logowania jest wysyłane do `/access/ticket` w treści POST. Hasło roota nowego CT trafia do PVE w treści żądania utworzenia CT i nie jest zapisywane w preferencjach, adresach URL ani w podsumowaniu. Aplikacja przechowuje bilet sesji i token CSRF w pamięci procesu, próbuje go odnowić po 70 minutach i usuwa go z pamięci aplikacji po wylogowaniu. Na urządzeniu pozostają ostatni adres, zatwierdzone odciski, preferencje i pamięć podręczna ikon. Przekierowania HTTP są wyłączone. Adres panelu musi udostępniać API pod ścieżką `/api2/json`.
 
 Nazwy usług są dopasowywane lokalnie. Pobieranie katalogu i ikon wykorzystuje oddzielne zapytania do jsDelivr bez biletu Proxmoxa. Dostawca ikon widzi identyfikator pobranej usługi. Jeśli nie ma dostępu do internetu lub nazwa jest nierozpoznana, panel korzysta z pamięci podręcznej albo wyświetla symbol typu maszyny.
 
@@ -51,23 +152,25 @@ Projekt używa Javy, natywnych widoków Androida i API 26–35. Kod aplikacji ni
 gradle :app:assembleDebug
 ```
 
-Dostępna jest również ścieżka offline dla systemu Linux z JDK 17+, Android SDK Platform 35, Build Tools 35.0.0 oraz narzędziem `zip`. Ustaw `ANDROID_HOME` na katalog swojego SDK.
+Dostępna jest również ścieżka offline dla systemu Linux z JDK 17+, Android SDK Platform 35, Build Tools 35.0.0 oraz narzędziem `zip`. Szybkie testy korzystają też z Pythona 3.9 lub nowszego. Ustaw `ANDROID_HOME` na katalog swojego SDK.
 
 ```sh
 bash tools/check.sh
 bash tools/build-apk.sh
 ```
 
-Druga komenda tworzy plik `build/local/ProxBoard-1.0.0.apk`. Numer i kod wersji pobiera z `app/build.gradle`. Domyślnie skrypt tworzy lokalny klucz do testów. Własny build z innym podpisem będzie wymagał odinstalowania oficjalnej aplikacji.
+Druga komenda tworzy plik `build/local/ProxBoard-2.0.0.apk`. Numer i kod wersji pobiera z `app/build.gradle`. Domyślnie skrypt tworzy lokalny klucz do testów. Własny build z innym podpisem będzie wymagał odinstalowania oficjalnej aplikacji.
 
 ## Publikacja wydania przez opiekuna projektu
+
+Publikację uruchamia zmiana pliku `.github/apk.sha` na gałęzi `main`. Lokalna kompilacja i testy nie uruchamiają publikacji.
 
 1. Zwiększ `versionCode` i `versionName` w `app/build.gradle`. Uzupełnij `docs/zmiany.md` oraz odnośnik do wydania w README.
 2. Podpisz APK dotychczasowym kluczem projektu. Skrypt obsługuje zmienne środowiskowe `PROXBOARD_KEYSTORE` (bezwzględna ścieżka do magazynu z jednym kluczem) i `PROXBOARD_PASSWORD` (hasło magazynu i klucza). Przechowuj je poza repozytorium.
 3. Przetestuj aktualizację. Użyj GitHub CLI z dostępem do repozytorium i uruchom poniższe polecenia w katalogu projektu. Wskaż bieżący podpisany plik APK. Na gałęzi z kodem zapiszesz nazwę, identyfikator i sumę kontrolną pliku. Klucz oraz hasło pozostają na komputerze.
 
 ```sh
-apk=build/local/ProxBoard-1.0.0.apk
+apk=build/local/ProxBoard-2.0.0.apk
 blob=$(base64 < "$apk" | tr -d '\n' | gh api repos/OjciecGryzoniusz/ProxBoard/git/blobs -f encoding=base64 -F content=@- --jq .sha)
 test -n "$blob" && printf '%s %s %s\n' "$blob" "$(shasum -a 256 "$apk" | cut -d' ' -f1)" "$(basename "$apk")" > .github/apk.sha
 ```
@@ -76,7 +179,19 @@ Po zapisaniu zmian w kodzie i w `.github/apk.sha` na gałęzi `main` GitHub Acti
 
 ## Testy bez prawdziwego klastra
 
-`tools/check.sh` sprawdza m.in. porównywanie wersji, adresy APK, harmonogram aktualizacji, domeny logowania, dopasowanie ikon, filtrowanie, agregację i formatowanie. Dodatkowo można uruchomić symulator API w Pythonie 3.9+ na komputerze z emulatorem lub urządzeniem testowym z ADB. Dane przykładowe są wyłącznie w narzędziach testowych poza aplikacją.
+### Pełna ścieżka w interfejsie Androida
+
+Do automatycznego testu potrzebny jest odblokowany, pusty emulator tabletu w poziomie o szerokości co najmniej 740 dp, np. 1280 × 800 mdpi. Skrypt wymaga ADB, JDK, SDK, OpenSSL, Pythona 3.9+, wolnego portu 8006 na komputerze i braku istniejącej instalacji ProxBoard na emulatorze. Zastąp identyfikator tym z `adb devices`.
+
+```sh
+bash tools/check-emulator.sh emulator-5554
+```
+
+Skrypt tworzy tymczasową kompilację i oddzielny pakiet testów, uruchamia lokalny symulator HTTPS, konfiguruje przekierowanie ADB i sprawdza m.in. uwierzytelnienie, anulowanie, edycję, zasilanie, odmowy zapisu oraz utworzenie CT i VM na różnych węzłach. Drugi przebieg sprawdza wybór języka, zmianę języka podczas sesji, ustawienia węzła i kontenera, blokady usuwania, błędy zadań oraz usunięcie VM i CT na symulatorze. Skrypt porównuje zapisane żądania z oczekiwaną listą. Po zakończeniu usuwa z emulatora zainstalowane przez siebie pakiety testowe i przekierowanie. Właściwy APK nie zawiera symulatora ani testowych danych logowania.
+
+### Szybkie testy logiki i ręczne próby
+
+`tools/check.sh` sprawdza m.in. porównywanie wersji, adresy APK, harmonogram aktualizacji, domeny logowania, dopasowanie ikon, filtrowanie, agregację, walidację operacji, rozpoznawanie dysków, parametry żądań, ograniczenia zasobów i tworzenie gości. Porównuje też klucze tłumaczeń, sprawdza dostępność tekstów w obu językach, scalanie parametrów sieci, edycję opcji węzła i warunki usunięcia. Dodatkowo można uruchomić symulator API w Pythonie 3.9+ na komputerze z emulatorem lub urządzeniem testowym z ADB. Dane przykładowe są wyłącznie w narzędziach testowych poza aplikacją.
 
 ```sh
 mkdir -p build
@@ -84,10 +199,10 @@ openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj '/CN=localhost' \
   -keyout build/test.key -out build/test.crt
 openssl x509 -in build/test.crt -noout -fingerprint -sha256
 adb reverse tcp:8006 tcp:8006
-python3 tools/mock_pve.py --cert build/test.crt --key build/test.key
+python3 -B tools/mock_pve.py --cert build/test.crt --key build/test.key
 ```
 
-Na urządzeniu testowym wpisz `127.0.0.1`, porównaj odcisk i zaloguj się testowym kontem `viewer` z hasłem `demo`. Symulator nasłuchuje wyłącznie na lokalnym interfejsie komputera. W drugim terminalu można zmieniać odpowiedzi.
+Na urządzeniu testowym wpisz `127.0.0.1`, porównaj odcisk i zaloguj się testowym kontem `viewer` z hasłem `demo`. Symulator nasłuchuje wyłącznie na lokalnym interfejsie komputera. Zmiany i zadania istnieją tylko w pamięci symulatora. Używaj fikcyjnych danych. W drugim terminalu można zmieniać odpowiedzi.
 
 | Polecenie | Oczekiwany efekt |
 | --- | --- |
@@ -96,6 +211,17 @@ Na urządzeniu testowym wpisz `127.0.0.1`, porównaj odcisk i zaloguj się testo
 | `echo down > build/fixture-mode` | Błąd 503 z czasem ostatniego odczytu. |
 | `echo expired > build/fixture-mode` | Błąd 401 i powrót do logowania. |
 | `echo totp > build/fixture-mode` | Przy kolejnym logowaniu symulator oczekuje kodu `123456`. |
+| `echo denied > build/fixture-mode` | Próby zapisu kończą się kodem 403. |
+| `echo changed > build/fixture-mode` | Zmiana konfiguracji zwraca konflikt 409. |
+| `echo stale > build/fixture-mode` | Zmiana wersji konfiguracji. Włącz po wczytaniu gościa, przed potwierdzeniem. |
+| `echo failstop > build/fixture-mode` | Zadanie stop kończy się błędem. Twardy reset CT nie może wysłać startu. |
+| `echo locked > build/fixture-mode` | Blokada podczas kopii zapasowej uniemożliwia sterowanie. |
+| `echo ha > build/fixture-mode` | Twardy reset CT znika z listy działań po odświeżeniu gościa. |
+| `echo protected > build/fixture-mode` | Aktywna ochrona przed usunięciem. |
+| `echo running > build/fixture-mode` | Po otwarciu potwierdzenia symuluje ponowne uruchomienie gościa. |
+| `echo faildelete > build/fixture-mode` | Zadanie usunięcia kończy się błędem, a gość zostaje na liście. |
+| `echo empty > build/fixture-mode` | Brak szablonów i ISO w magazynach. |
+| `echo nocsrf > build/fixture-mode` | Po ponownym zalogowaniu odczyt działa, a zapis jest blokowany przed wysłaniem. |
 | `echo normal > build/fixture-mode` | Powrót do dwóch węzłów. |
 
 Po teście zatrzymaj symulator i wykonaj `adb reverse --remove tcp:8006`. Przed korzystaniem na stałe porównaj odczyty z panelem swojej wersji Proxmoxa.

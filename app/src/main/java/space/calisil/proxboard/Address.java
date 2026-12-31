@@ -34,12 +34,12 @@ final class Address {
     static String account(String login, String realm) {
         String value = login.trim();
         if (value.isEmpty() || value.startsWith("@") || value.endsWith("@") || value.matches(".*[\\s:/].*")) {
-            throw new IllegalArgumentException("Sprawdź nazwę użytkownika.");
+            throw new IllegalArgumentException(Lang.s(R.string.check_your_username));
         }
         return value.contains("@") ? value : value + "@" + realm;
     }
 
     private static IllegalArgumentException invalid() {
-        return new IllegalArgumentException("Podaj samą domenę lub adres IP z portem. Obsługiwane jest tylko HTTPS.");
+        return new IllegalArgumentException(Lang.s(R.string.enter_just_the_domain_or_ip));
     }
 }

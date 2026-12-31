@@ -54,7 +54,7 @@ final class Login extends Ui {
             gap(art,24);
             grow(art,new Art.Rack(a));
             gap(art,24);
-            art.addView(title("MONITOR PROXMOX VE"));
+            art.addView(title(Lang.s(R.string.proxmox_ve_monitor)));
             add(root,art,0,FILL,0.46f);
         }
         ScrollView scroll = new ScrollView(a);
@@ -123,26 +123,26 @@ final class Login extends Ui {
         close();
         waiting=false;
         api=null;
-        start("POŁĄCZENIE", "Połącz z Proxmoxem", "Wpisz adres panelu Proxmox VE, którego używasz w przeglądarce.");
-        EditText url=field("Adres serwera","domena lub IP:8006",InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        start(Lang.s(R.string.connection), Lang.s(R.string.connect_to_proxmox), Lang.s(R.string.enter_the_address_you_use_to));
+        EditText url=field(Lang.s(R.string.server_address),Lang.s(R.string.domain_or_ip_8006),InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         url.setText(address);
         url.setSelection(address.length());
         gap(form,10);
-        form.addView(small("Domyślne porty to 8006 dla IP i 443 dla domeny. Możesz podać inny port po dwukropku."));
-        end("Połącz", () -> {
+        form.addView(small(Lang.s(R.string.the_default_port_is_8006_for)));
+        end(Lang.s(R.string.connect), () -> {
             try {
                 address=Address.normalize(url.getText().toString());
                 url.setText(address);
                 connect(host.prefs.getString("pin:"+address,null));
             } catch (IllegalArgumentException ex) { error.setText(ex.getMessage()); }
         });
-        TextView forget=button("Usuń zapisany odcisk certyfikatu",false, () -> {
+        TextView forget=button(Lang.s(R.string.forget_certificate_fingerprint),false, () -> {
             try {
                 String origin=Address.normalize(url.getText().toString());
-                new AlertDialog.Builder(a).setTitle("Usunąć odcisk?")
-                    .setMessage(origin+"\n\nPrzy kolejnym połączeniu ponownie zweryfikuj certyfikat serwera.")
-                    .setNegativeButton("Anuluj",null)
-                    .setPositiveButton("Usuń",(d,i) -> {
+                new AlertDialog.Builder(a).setTitle(Lang.s(R.string.forget_fingerprint))
+                    .setMessage(origin+Lang.s(R.string.verify_the_server_certificate_again_the))
+                    .setNegativeButton(Lang.s(R.string.cancel),null)
+                    .setPositiveButton(Lang.s(R.string.remove),(d,i) -> {
                         host.prefs.edit().remove("pin:"+origin).apply();
                         server();
                     }).show();
@@ -152,6 +152,15 @@ final class Login extends Ui {
         updateButton=button("",false,host.updates::open);
         updateLabels();
         form.addView(updateButton);
+        gap(form,10);
+        form.addView(button(Lang.english()?"Language  ·  Polski":"Język  ·  English",false,()->{
+            if(waiting) return;
+            address=url.getText().toString();
+            String code=Lang.english()?"pl":"en";
+            host.prefs.edit().putString("language",code).apply();
+            host.configureLanguage(code);
+            server();
+        }));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(FILL,AUTO);
         lp.topMargin=dp(10);
         form.addView(forget,lp);
@@ -176,7 +185,7 @@ final class Login extends Ui {
     private void connect(String pin) {
         PveClient client=new PveClient(address,pin);
         run(client::realms, realms -> {
-            if (realms.length()==0) { error.setText("Serwer nie zwrócił domen logowania."); return; }
+            if (realms.length()==0) { error.setText(Lang.s(R.string.the_server_did_not_return_any)); return; }
             api=client;
             if (pin!=null) host.prefs.edit().putString("pin:"+address,pin).apply();
             host.prefs.edit().putString("last",address).apply();
@@ -199,16 +208,16 @@ final class Login extends Ui {
             names.add(name);
             labels.add(name.equals("pam")?"Linux PAM  ·  pam":name.equals("pve")?"Proxmox VE  ·  pve":name);
         }
-        if (names.isEmpty()) { server(); error.setText("Brak domen obsługujących login i hasło."); return; }
-        start("PROXMOX VE", "Zaloguj się", address);
-        EditText login=field("Użytkownik","login lub login@domena",InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        if (names.isEmpty()) { server(); error.setText(Lang.s(R.string.no_realms_support_username_and_password)); return; }
+        start("PROXMOX VE", Lang.s(R.string.sign_in), address);
+        EditText login=field(Lang.s(R.string.username),Lang.s(R.string.username_or_username_realm),InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         login.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         gap(form,14);
-        EditText password=field("Hasło","Wpisz hasło",InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        EditText password=field(Lang.s(R.string.password),Lang.s(R.string.enter_password),InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         login.setAutofillHints(View.AUTOFILL_HINT_USERNAME);
         password.setAutofillHints(View.AUTOFILL_HINT_PASSWORD);
         gap(form,14);
-        form.addView(txt("Domena logowania",14,TEXT,true));
+        form.addView(txt(Lang.s(R.string.login_realm),14,TEXT,true));
         gap(form,7);
         Spinner spinner=new Spinner(a,Spinner.MODE_DROPDOWN);
         ArrayAdapter<String> adapter=new ArrayAdapter<>(a,android.R.layout.simple_spinner_item,labels);
@@ -219,9 +228,9 @@ final class Login extends Ui {
         box.setBackground(round(CARD,11,BORDER));
         add(box,spinner,FILL,52,0);
         form.addView(pad(box,6,0));
-        end("Zaloguj się",() -> {
+        end(Lang.s(R.string.sign_in),() -> {
             String secret=password.getText().toString();
-            if (secret.isEmpty()) { error.setText("Wpisz hasło."); return; }
+            if (secret.isEmpty()) { error.setText(Lang.s(R.string.enter_your_password)); return; }
             try {
                 String user=Address.account(login.getText().toString(),names.get(spinner.getSelectedItemPosition()));
                 password.getText().clear();
@@ -232,22 +241,22 @@ final class Login extends Ui {
             } catch (IllegalArgumentException ex) { error.setText(ex.getMessage()); }
         });
         gap(form,10);
-        form.addView(button("Zmień serwer",false,this::server));
+        form.addView(button(Lang.s(R.string.change_server),false,this::server));
     }
 
     private void otp() {
-        start("WERYFIKACJA", "Kod jednorazowy", "Wpisz kod TOTP z aplikacji uwierzytelniającej.");
-        EditText code=field("Kod TOTP","000000",InputType.TYPE_CLASS_NUMBER);
-        end("Potwierdź",() -> {
+        start(Lang.s(R.string.verification), Lang.s(R.string.one_time_code), Lang.s(R.string.enter_the_totp_code_from_your));
+        EditText code=field(Lang.s(R.string.totp_code),"000000",InputType.TYPE_CLASS_NUMBER);
+        end(Lang.s(R.string.confirm),() -> {
             String value=code.getText().toString();
             code.getText().clear();
             PveClient client=api;
             run(() -> client.secondFactor(value), ok -> {
-                if (ok) host.authenticated(client); else error.setText("Serwer wymaga innej metody 2FA.");
+                if (ok) host.authenticated(client); else error.setText(Lang.s(R.string.the_server_requires_another_2fa_method));
             });
         });
         gap(form,10);
-        form.addView(button("Anuluj",false,this::server));
+        form.addView(button(Lang.s(R.string.cancel),false,this::server));
     }
 
     private void confirm(String fingerprint) {
@@ -255,11 +264,11 @@ final class Login extends Ui {
         for (int i=0;i<fingerprint.length();i+=24) {
             print.append(fingerprint,i,Math.min(i+23,fingerprint.length())).append('\n');
         }
-        pinDialog=new AlertDialog.Builder(a).setTitle("Sprawdź certyfikat")
-            .setMessage(address+"\n\nAndroid nie potwierdził tożsamości serwera. Porównaj odcisk SHA-256 z certyfikatem w panelu PVE lub na konsoli serwera.\n\n"
-                    +print+"\nZatwierdź wyłącznie, jeśli odciski są identyczne. Wyjątek będzie zapisany dla tego adresu i portu.")
-            .setNegativeButton("Anuluj",null)
-            .setPositiveButton("Odcisk zgodny",(d,i) -> connect(fingerprint)).show();
+        pinDialog=new AlertDialog.Builder(a).setTitle(Lang.s(R.string.verify_certificate))
+            .setMessage(address+Lang.s(R.string.android_could_not_verify_the_server)
+                    +print+Lang.s(R.string.only_accept_if_both_fingerprints_match))
+            .setNegativeButton(Lang.s(R.string.cancel),null)
+            .setPositiveButton(Lang.s(R.string.fingerprints_match),(d,i) -> connect(fingerprint)).show();
     }
 
     private void busy(boolean busy) {
@@ -267,7 +276,7 @@ final class Login extends Ui {
         for(int i=0;i<form.getChildCount();i++) form.getChildAt(i).setEnabled(!busy);
         submit.setAlpha(busy?0.65f:1f);
         error.setTextColor(busy?MUTED:RED);
-        error.setText(busy?"Łączenie…":"");
+        error.setText(busy?Lang.s(R.string.connecting):"");
     }
 
     private <T> void run(Callable<T> action,Consumer<T> success) {
