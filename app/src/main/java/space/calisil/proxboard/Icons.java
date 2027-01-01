@@ -18,14 +18,80 @@ final class Icons {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Handler main=new Handler(Looper.getMainLooper());
     private final LruCache<String,Badge> bitmaps=new LruCache<>(50);
-    private final File cache;
+    private final File cache, files;
+    private final ExecutorService local=Executors.newSingleThreadExecutor();
     private final Set<String> catalog=new HashSet<>();
     private final Map<String,Long> failed=new HashMap<>();
     private final Map<String,List<ImageView>> pending=new HashMap<>();
     private long indexRetry;
     private volatile boolean closed;
 
-    Icons(Context c) { cache=c.getCacheDir(); }
+    Icons(Context c) { cache=c.getCacheDir(); files=c.getFilesDir(); }
+
+    // Only read a URI granted by the system picker. Keep a bounded, local thumbnail.
+    static Bitmap thumbnail(Context context,android.net.Uri uri) throws IOException {
+        if(!"content".equals(uri.getScheme())) throw new IOException();
+        BitmapFactory.Options opts=new BitmapFactory.Options();
+        opts.inJustDecodeBounds=true;
+        try(InputStream in=context.getContentResolver().openInputStream(uri)) {
+            BitmapFactory.decodeStream(in,null,opts);
+        }
+        int side=Math.max(opts.outWidth,opts.outHeight);
+        if(side<=0 || side>16384 || opts.outWidth<=0 || opts.outHeight<=0) throw new IOException();
+        opts.inJustDecodeBounds=false;
+        opts.inSampleSize=1;
+        while(side/opts.inSampleSize>288) opts.inSampleSize*=2;
+        Bitmap image;
+        try(InputStream in=context.getContentResolver().openInputStream(uri)) {
+            image=BitmapFactory.decodeStream(in,null,opts);
+        }
+        if(image==null) throw new IOException();
+        int w=image.getWidth(),h=image.getHeight();
+        float scale=Math.min(1f,144f/Math.max(w,h));
+        return Bitmap.createScaledBitmap(image,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),true);
+    }
+
+    void custom(String file,ImageView view) {
+        String key="/"+file;
+        view.setTag(key);
+        Badge badge=bitmaps.get(key);
+        if(badge!=null) { badge.show(view); return; }
+        local.submit(()->{
+            Bitmap bitmap=BitmapFactory.decodeFile(new File(files,file).getPath());
+            if(bitmap==null) return;
+            Badge icon=new Badge(bitmap);
+            main.post(()->{
+                if(closed) return;
+                bitmaps.put(key,icon);
+                if(key.equals(view.getTag())) icon.show(view);
+            });
+        });
+    }
+
+    void store(String file,Bitmap image,java.util.function.Consumer<Boolean> done) {
+        local.submit(()->{
+            AtomicFile dest=new AtomicFile(new File(files,file));
+            FileOutputStream out=null;
+            try {
+                if(image==null) dest.delete();
+                else {
+                    out=dest.startWrite();
+                    if(!image.compress(Bitmap.CompressFormat.PNG,100,out)) throw new IOException();
+                    dest.finishWrite(out);
+                }
+            } catch(IOException | RuntimeException e) {
+                if(out!=null) dest.failWrite(out);
+                main.post(()->{ if(!closed) done.accept(false); });
+                return;
+            }
+            Badge badge=image==null?null:new Badge(image);
+            main.post(()->{
+                if(closed) return;
+                if(badge==null) bitmaps.remove("/"+file); else bitmaps.put("/"+file,badge);
+                done.accept(true);
+            });
+        });
+    }
 
     private static final class Badge {
         final Bitmap image;
@@ -139,6 +205,7 @@ final class Icons {
     void close() {
         closed=true;
         worker.shutdownNow();
+        local.shutdown();
         main.removeCallbacksAndMessages(null);
         pending.clear();
         bitmaps.evictAll();

@@ -2,7 +2,7 @@
 
 **Panel Proxmox VE na tablety i telefony z Androidem 8.0 lub nowszym.** Na jednym ekranie sprawdzisz kondycję klastra, obciążenie węzłów i stan usług. Dotknij kafelka, aby zobaczyć wykresy, zmienić zasoby lub uruchomić kontener LXC (CT) albo maszynę wirtualną (VM).
 
-**[Pobierz APK 2.0.0](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.0.0/ProxBoard-2.0.0.apk)** · [Wydania i sumy kontrolne](https://github.com/OjciecGryzoniusz/ProxBoard/releases) · [Pierwsze połączenie](#pierwsze-połączenie) · [Roadmap](#roadmap)
+**[Pobierz APK 2.1.0](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.1.0/ProxBoard-2.1.0.apk)** · [Co się zmieniło](https://github.com/OjciecGryzoniusz/ProxBoard/releases/tag/v2.1.0) · [Obsługa panelu](#panel-w-wersji-210) · [Pierwsze połączenie](#pierwsze-połączenie) · [Roadmap](#roadmap)
 
 ![Panel klastra z węzłami po lewej i kafelkami CT oraz VM po prawej](docs/panel.png)
 
@@ -15,6 +15,8 @@
 | Połączenie z PVE | Zaloguj się przez HTTPS, podając domenę lub adres IP, login i hasło. Wybierz domenę logowania z serwera i w razie potrzeby podaj kod TOTP. |
 | Klaster i węzły | Przełączaj widok między całym klastrem a jednym węzłem. Sprawdzaj stan węzłów, CPU, RAM, czas pracy i miejsce w magazynach. |
 | Kafelki CT i VM | Rozpoznawaj usługi po ikonach dopasowanych do nazw. Po dotknięciu kafelka zobaczysz dyski, sieć oraz historię CPU i RAM z godziny, doby, tygodnia lub miesiąca. |
+| Wyszukiwanie i filtry | Szukaj po nazwie, ID, węźle, typie, tagu PVE lub kategorii. Zawęź widok według stanu albo pokaż tylko ulubione. |
+| Układ panelu | Wybierz rozmiar i parametry kafelków, ustaw kolejność lub grupowanie, zmień ikony i kolor akcentu. Każdy węzeł i cały klaster mogą mieć inny układ. |
 | Sterowanie | Uruchamiaj, wyłączaj, restartuj, wstrzymuj i wznawiaj CT i VM. W razie potrzeby możesz wymusić zatrzymanie albo twardy reset. |
 | Zasoby | Zmieniaj liczbę rdzeni, limit CPU, przydział RAM i swap kontenera. Powiększaj dyski oraz dodawaj wolumeny CT i dyski VM. |
 | Konfiguracja | Edytuj nazwy, notatki, etykiety, autostart, kolejność i ochronę przed usunięciem. W CT skonfigurujesz też DNS, IPv4, most, VLAN i zaporę interfejsu. |
@@ -25,22 +27,39 @@
 
 **Przed pierwszą zmianą** sprawdź nazwę, ID i węzeł. Dostępność działań zależy od uprawnień konta i wersji PVE. Do stałego wyświetlania danych na tablecie warto użyć konta tylko do odczytu.
 
+## Panel w wersji 2.1.0
+
+- **Wyszukiwarka** nad kafelkami CT i VM działa od razu. Wpisz fragment nazwy, ID, nazwę węzła, tag PVE lub kategorię. Możesz połączyć kilka słów, np. `atlas CT 101`. Wielkość liter i polskie znaki nie mają znaczenia.
+- **Gwiazdka na kafelku** dodaje lub usuwa pozycję z ulubionych. Gwiazdka obok wyszukiwarki pokazuje tylko ulubione.
+- **Suwaki obok wyszukiwarki** otwierają sortowanie i filtry. Wybierz CT lub VM, stan i kategorię. Możesz przypiąć ulubione na początku każdej grupy. Jawny wybór wyłączonych maszyn pozwala je zobaczyć także przy włączonym ukrywaniu. Wyszukiwanie i filtry dotyczą tylko listy gości. Zmiana widoku je czyści.
+- **Kolejność ręczna** działa po wybraniu **Ręcznie → Zastosuj**. Przytrzymaj kafelek i przeciągnij go na inny lub dotknij ikony usługi i wpisz pozycję. Przy aktywnym filtrze przesuwasz tylko widoczne pozycje. Wybranie innej metody sortowania przywraca ustawienia grupowania i pierwszeństwa ulubionych.
+- **Ikona usługi** otwiera edycję kafelka. Nadaj kategorię, wybierz obraz z urządzenia lub przywróć automatyczną ikonę. Dotknięcie nazwy albo parametrów nadal prowadzi do szczegółów maszyny. Zwykłe przytrzymanie kafelka poza trybem ręcznym także otwiera edycję.
+- **Ustawienia** otwiera wyłącznie ikona czterech kwadratów w prawym górnym rogu panelu. Przełączaj się między zakładkami **Ogólne** i **Personalizacja** bez utraty zmian. **Zapisz** zatwierdza obie zakładki. **×** zamyka okno bez zapisu. W menu **☰** znajdziesz wybór widoku, aktualizacje i wylogowanie.
+- W zakładce **Personalizacja** ustawisz wygląd kafelków. Wybierz mały, średni lub duży rozmiar oraz widoczne odczyty CPU, wykres CPU, RAM, dysk i czas pracy. W tej samej sekcji zmienisz tło na czarne (AMOLED) i akcent na kolor z palety, własny kod HEX albo kolor systemowy Material You (Android 12+).
+- **Na telefonie** dotknięcie nagłówka węzłów zwija ich listę, żeby szybciej przejść do wyszukiwarki.
+
+ProxBoard zapamiętuje układ i sortowanie oddzielnie dla klastra i każdego węzła. Ulubione, ikony i kategorie są wspólne dla tych widoków w ramach jednego adresu PVE i konta na urządzeniu. Rozpoznawanie kafelka opiera się na typie i ID. Po zmianie maszyny pod tym samym ID poza aplikacją sprawdź jej lokalne oznaczenia. Usunięcie potwierdzone w aplikacji czyści oznaczenia. Kolory dotyczą całej aplikacji.
+
+![Układ kompaktowy i własny kolor akcentu](docs/kompaktowy.png)
+
+![Sortowanie i filtry](docs/sortowanie.png)
+
 ## Roadmap
 
 Propozycje dalszego rozwoju w sugerowanej kolejności. Zakres i terminy pozostają otwarte.
 
-- **Wygodniejsza obsługa większych klastrów** — wyszukiwanie po nazwie i ID, ulubione kafelki oraz filtry stanu.
-- **Monitoring i alerty** — powiadomienia o niedostępnym węźle, wysokim zużyciu RAM i małej ilości wolnego miejsca w magazynie.
-- **Zadania i kopie zapasowe** — dziennik zadań klastra, podgląd ostatnich kopii oraz obsługa migawek CT i VM.
-- **Praca z wieloma serwerami** — profile połączeń, przełączanie klastrów i migracja CT lub VM między węzłami.
+- **2.2.0** — tryb kiosku, PIN, biometria i zapamiętywanie sesji.
+- **2.3.0** — alerty i monitorowanie dostępności usług.
+- **2.4.0** — kopie zapasowe, migawki i historia zadań.
+- **2.5.0** — migracje oraz obsługa wielu klastrów.
 
 ## Instalacja
 
-1. Pobierz plik [ProxBoard-2.0.0.apk](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.0.0/ProxBoard-2.0.0.apk) z GitHub Releases. Archiwa „Source code” zawierają kod do samodzielnej kompilacji.
-2. Otwórz APK na urządzeniu z Androidem 8.0 lub nowszym i potwierdź instalację. Jeśli masz już wersję 1.0.0 z tego projektu, możesz ją zaktualizować bez odinstalowywania.
+1. Pobierz [ProxBoard-2.1.0.apk](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.1.0/ProxBoard-2.1.0.apk) z sekcji **Assets** w [GitHub Releases](https://github.com/OjciecGryzoniusz/ProxBoard/releases). Archiwa „Source code” zawierają kod do samodzielnej kompilacji.
+2. Otwórz APK na urządzeniu z Androidem 8.0 lub nowszym i potwierdź instalację. Jeśli masz już wersję 1.0.0 lub 2.0.0 z tego projektu, możesz ją zaktualizować bez odinstalowywania.
 3. Wybierz język, połącz się z serwerem i otwórz menu **☰** w lewym dolnym rogu.
 
-[Podpisane wydanie 2.0.0](https://github.com/OjciecGryzoniusz/ProxBoard/releases/tag/v2.0.0) · [Suma SHA-256](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.0.0/ProxBoard-2.0.0.apk.sha256)
+[Podpisane wydanie 2.1.0 (build 7)](https://github.com/OjciecGryzoniusz/ProxBoard/releases/tag/v2.1.0) · [Suma SHA-256](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.1.0/ProxBoard-2.1.0.apk.sha256)
 
 ## Pierwsze połączenie
 
@@ -48,7 +67,7 @@ Propozycje dalszego rozwoju w sugerowanej kolejności. Zakres i terminy pozostaj
 2. Wpisz adres panelu i wybierz **Połącz**. Samo IP, np. `192.0.2.10`, oznacza port 8006. Dla domeny za reverse proxy podaj np. `https://pve.example.org`. Bezpośrednie połączenie z PVE po domenie zwykle wymaga dopisania `:8006`. Pełny adres HTTPS zachowuje port jak w przeglądarce.
 3. Jeżeli Android nie ufa certyfikatowi, porównaj **cały odcisk SHA-256** z odciskiem z zaufanej konsoli serwera lub panelu certyfikatów. Przy rozbieżności anuluj połączenie. ProxBoard zapisuje potwierdzony odcisk tylko dla danej nazwy lub IP i portu. Po wymianie certyfikatu zweryfikuj nowy odcisk przed usunięciem starego.
 4. Podaj login i hasło. Wybierz domenę logowania pobraną z serwera albo użyj pełnego loginu, np. `monitor@pve`. Pełny login ma pierwszeństwo. Aplikacja obsługuje drugi krok TOTP. Logowanie przez przeglądarkowy SSO i klucze WebAuthn nie jest obsługiwane.
-5. Otwórz żółte menu w lewym dolnym rogu. **Cały klaster** pokazuje wszystkie widoczne węzły. Wybór pojedynczego węzła filtruje podsumowanie, magazyny, VM i CT.
+5. Otwórz menu **☰** w lewym dolnym rogu. **Cały klaster** pokazuje wszystkie widoczne węzły. Wybór pojedynczego węzła filtruje podsumowanie, magazyny, VM i CT.
 
 Do monitorowania najlepiej użyć osobnego konta z uprawnieniami odczytu. Widoczność zasobów zależy od ACL Proxmoxa, w szczególności `Sys.Audit`, `VM.Audit` i `Datastore.Audit`. Dodatkowe dane, np. z agenta gościa, mogą wymagać osobnych uprawnień.
 
@@ -63,9 +82,9 @@ Do monitorowania najlepiej użyć osobnego konta z uprawnieniami odczytu. Widocz
 
 ## Wybór języka
 
-Przy pierwszym uruchomieniu lub po aktualizacji z wersji bez wyboru języka wybierz **Polski** lub **English**. Wybór pozostaje na urządzeniu po zamknięciu aplikacji. Język możesz też zmienić na ekranie logowania i w panelu przez **☰ → Ustawienia → Język aplikacji → Zapisz**. Aktywna sesja PVE i wybrany węzeł pozostają bez zmian. Nazwy zasobów, notatki z PVE i treść opisu wydania z GitHuba zachowują oryginalną pisownię.
+Przy pierwszym uruchomieniu lub po aktualizacji z wersji bez wyboru języka wybierz **Polski** lub **English**. Wybór pozostaje na urządzeniu po zamknięciu aplikacji. Język możesz też zmienić na ekranie logowania i w panelu przez **Cztery kwadraty → Ogólne → Język aplikacji → Zapisz**. Aktywna sesja PVE i wybrany węzeł pozostają bez zmian. Nazwy zasobów, notatki z PVE i treść opisu wydania z GitHuba zachowują oryginalną pisownię.
 
-To switch to English, choose **English** on the first screen or open **☰ → Ustawienia → Język aplikacji → English → Zapisz**. After signing in, tap a guest tile and choose **Manage CT** or **Manage VM**. To configure a server, tap its tile and select **Node settings**.
+To switch to English, choose **English** on the first screen or tap the four squares in the top right of the dashboard and choose **Ogólne → Język aplikacji → English → Zapisz**. After signing in, tap a guest tile and choose **Manage CT** or **Manage VM**. To configure a server, tap its tile and select **Node settings**.
 
 [Wybór języka](docs/jezyk.png) · [Ustawienia aplikacji](docs/ustawienia.png) · [Panel w języku angielskim](docs/english.png)
 
@@ -140,6 +159,8 @@ Opcja **Sprawdzaj raz dziennie** jest domyślnie wyłączona. Działa, gdy aplik
 
 Hasło logowania jest wysyłane do `/access/ticket` w treści POST. Hasło roota nowego CT trafia do PVE w treści żądania utworzenia CT i nie jest zapisywane w preferencjach, adresach URL ani w podsumowaniu. Aplikacja przechowuje bilet sesji i token CSRF w pamięci procesu, próbuje go odnowić po 70 minutach i usuwa go z pamięci aplikacji po wylogowaniu. Na urządzeniu pozostają ostatni adres, zatwierdzone odciski, preferencje i pamięć podręczna ikon. Przekierowania HTTP są wyłączone. Adres panelu musi udostępniać API pod ścieżką `/api2/json`.
 
+Wybrane ręcznie ikony są zapisywane jako miniatury w prywatnym katalogu aplikacji. ProxBoard otwiera systemowy wybór pliku i odczytuje wybrany obraz. Kategorie, kolejność i ulubione zapisuje na tym urządzeniu. Zmiany wyglądu nie modyfikują konfiguracji PVE.
+
 Nazwy usług są dopasowywane lokalnie. Pobieranie katalogu i ikon wykorzystuje oddzielne zapytania do jsDelivr bez biletu Proxmoxa. Dostawca ikon widzi identyfikator pobranej usługi. Jeśli nie ma dostępu do internetu lub nazwa jest nierozpoznana, panel korzysta z pamięci podręcznej albo wyświetla symbol typu maszyny.
 
 Ikony projektów pochodzą z [selfh.st/icons](https://selfh.st/icons/) na licencji [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Znaki należą do ich właścicieli. ProxBoard jest niezależnym projektem.
@@ -159,7 +180,7 @@ bash tools/check.sh
 bash tools/build-apk.sh
 ```
 
-Druga komenda tworzy plik `build/local/ProxBoard-2.0.0.apk`. Numer i kod wersji pobiera z `app/build.gradle`. Domyślnie skrypt tworzy lokalny klucz do testów. Własny build z innym podpisem będzie wymagał odinstalowania oficjalnej aplikacji.
+Druga komenda tworzy plik `build/local/ProxBoard-2.1.0.apk`. Numer i kod wersji pobiera z `app/build.gradle`. Domyślnie skrypt tworzy lokalny klucz do testów. Własny build z innym podpisem będzie wymagał odinstalowania oficjalnej aplikacji.
 
 ## Publikacja wydania przez opiekuna projektu
 
@@ -170,7 +191,7 @@ Publikację uruchamia zmiana pliku `.github/apk.sha` na gałęzi `main`. Lokalna
 3. Przetestuj aktualizację. Użyj GitHub CLI z dostępem do repozytorium i uruchom poniższe polecenia w katalogu projektu. Wskaż bieżący podpisany plik APK. Na gałęzi z kodem zapiszesz nazwę, identyfikator i sumę kontrolną pliku. Klucz oraz hasło pozostają na komputerze.
 
 ```sh
-apk=build/local/ProxBoard-2.0.0.apk
+apk=build/local/ProxBoard-2.1.0.apk
 blob=$(base64 < "$apk" | tr -d '\n' | gh api repos/OjciecGryzoniusz/ProxBoard/git/blobs -f encoding=base64 -F content=@- --jq .sha)
 test -n "$blob" && printf '%s %s %s\n' "$blob" "$(shasum -a 256 "$apk" | cut -d' ' -f1)" "$(basename "$apk")" > .github/apk.sha
 ```
@@ -187,7 +208,7 @@ Do automatycznego testu potrzebny jest odblokowany, pusty emulator tabletu w poz
 bash tools/check-emulator.sh emulator-5554
 ```
 
-Skrypt tworzy tymczasową kompilację i oddzielny pakiet testów, uruchamia lokalny symulator HTTPS, konfiguruje przekierowanie ADB i sprawdza m.in. uwierzytelnienie, anulowanie, edycję, zasilanie, odmowy zapisu oraz utworzenie CT i VM na różnych węzłach. Drugi przebieg sprawdza wybór języka, zmianę języka podczas sesji, ustawienia węzła i kontenera, blokady usuwania, błędy zadań oraz usunięcie VM i CT na symulatorze. Skrypt porównuje zapisane żądania z oczekiwaną listą. Po zakończeniu usuwa z emulatora zainstalowane przez siebie pakiety testowe i przekierowanie. Właściwy APK nie zawiera symulatora ani testowych danych logowania.
+Skrypt tworzy tymczasową kompilację i oddzielny pakiet testów, uruchamia lokalny symulator HTTPS, konfiguruje przekierowanie ADB i sprawdza m.in. uwierzytelnienie, anulowanie, edycję, zasilanie, odmowy zapisu oraz utworzenie CT i VM na różnych węzłach. Drugi przebieg sprawdza ścieżkę do ustawień, przełączanie zakładek, anulowanie zmian, wyszukiwanie, ulubione, kategorie, rozdzielenie kont, filtry, sortowanie, ręczne pozycje, osobne układy węzłów i zmianę języka podczas sesji. Następnie sprawdza ustawienia węzła i kontenera, blokady usuwania, błędy zadań oraz usunięcie VM i CT na symulatorze. Skrypt porównuje zapisane żądania z oczekiwaną listą. Po zakończeniu usuwa z emulatora zainstalowane przez siebie pakiety testowe i przekierowanie. Właściwy APK nie zawiera symulatora ani testowych danych logowania.
 
 ### Szybkie testy logiki i ręczne próby
 

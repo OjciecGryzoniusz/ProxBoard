@@ -1,28 +1,35 @@
-ProxBoard to panel Proxmox VE na tablety i telefony z Androidem 8.0 lub nowszym. Po zalogowaniu zobaczysz cały klaster. Z menu ☰ w lewym dolnym rogu możesz wybrać jeden węzeł, a z kafelka przejść do szczegółów i ustawień.
+**ProxBoard 2.1.0 (build 7)** pozwala szybciej znaleźć kontener lub maszynę wirtualną i ustawić osobny układ kafelków dla całego klastra oraz każdego węzła.
+
+## Co się zmieniło od 2.0.0
+
+- **Wyszukiwarka i filtry.** Szukaj po nazwie, ID, węźle, typie, tagu PVE lub kategorii. Możesz łączyć słowa i pomijać polskie znaki. Filtry typu i stanu działają też w widoku ulubionych.
+- **Ulubione.** Gwiazdka na kafelku dodaje CT lub VM do ulubionych. Gwiazdka przy wyszukiwarce pokazuje tylko oznaczone usługi. Możesz też przypiąć je na początku listy.
+- **Sortowanie.** Wybierz ID, nazwę, węzeł, stan, obciążenie CPU, zajęty RAM, pojemność dysku lub czas pracy. W trybie ręcznym przeciągnij kafelek albo wpisz jego pozycję.
+- **Kategorie i ikony.** Dotknij ikony usługi, aby nadać kategorię lub wybrać obraz z urządzenia. Kafelki możesz grupować według kategorii.
+- **Personalizacja.** Wybierz jeden z trzech rozmiarów kafelków i zdecyduj, które odczyty pokazywać. Włącz czarne tło AMOLED i ustaw kolor akcentu z palety, kodu HEX lub systemu (Android 12+).
+- **Ustawienia w jednym miejscu.** Otwiera je wyłącznie ikona czterech kwadratów w prawym górnym rogu. Przycisk **Zapisz** zatwierdza zmiany w obu zakładkach — **Ogólne** i **Personalizacja**. W menu ☰ pozostają wybór widoku, aktualizacje i wylogowanie.
+- **Więcej miejsca na telefonie.** Dotknij nagłówka listy węzłów, aby ją zwinąć i odsłonić kafelki CT i VM.
+
+Układ, ikony, kategorie i ulubione są zapisywane lokalnie na urządzeniu. Zmiana wyglądu panelu nie modyfikuje konfiguracji Proxmoxa.
 
 ## Podstawowe funkcjonalności
 
-- Logowanie przez HTTPS po domenie lub adresie IP, wybór domeny logowania i obsługa kodów TOTP.
-- Automatyczne wykrywanie węzłów, kontenerów LXC (CT) i maszyn wirtualnych (VM). Ikony usług są dopasowywane do nazw.
-- Podgląd CPU, RAM, czasu pracy, dysków, wolnego miejsca w magazynach i sieci. Wykresy CPU i RAM obejmują godzinę, dobę, tydzień lub miesiąc.
-- Start, wyłączenie, restart, wstrzymanie, wznowienie, wymuszone zatrzymanie i twardy reset. Wstrzymywanie LXC jest eksperymentalne.
-- Edycja rdzeni i limitu CPU, RAM, swapu CT, powiększanie dysków i dodawanie wolumenów.
-- Ustawienia CT i VM obejmują nazwę, etykiety, notatki, autostart i ochronę przed usunięciem. W CT można też zmienić DNS, IPv4, most, VLAN i zaporę.
-- Tworzenie CT z szablonu i VM z ISO lub pustym dyskiem. Usuwanie wyłączonych CT i VM po potwierdzeniu ID i nazwy.
-- Konfiguracja węzła obejmuje DNS, strefę czasową, notatki, opóźnienie autostartu, ustawienia pamięci i Wake-on-LAN.
-- Polski i angielski interfejs, pełny ekran, blokada wygaszania, regulowane odświeżanie i aktualizacje przez GitHub Releases.
+- Logowanie przez HTTPS z obsługą TOTP, automatyczne wykrywanie węzłów, kontenerów LXC i maszyn wirtualnych.
+- Monitoring CPU, RAM, dysków, magazynów i sieci oraz wykresy obciążenia.
+- Zarządzanie zasilaniem, edycja zasobów, tworzenie i usuwanie CT i VM oraz konfiguracja węzłów.
+- Polski i angielski interfejs, pełny ekran, blokada wygaszania i aktualizacje przez GitHub Releases.
 
 ## Instalacja i aktualizacja
 
-Pobierz ProxBoard-2.0.0.apk z sekcji Assets i otwórz go w Androidzie. Wersję 1.0.0 możesz zaktualizować bez odinstalowywania. Obok APK znajdziesz plik z sumą SHA-256.
-
-Dostępne działania zależą od uprawnień konta i wersji PVE. Usunięcie CT lub VM jest trwałe i obejmuje jego wolumeny oraz migawki. Przed potwierdzeniem sprawdź kopię zapasową.
+Pobierz **ProxBoard-2.1.0.apk** z sekcji **Assets** i otwórz plik na urządzeniu z Androidem 8.0 lub nowszym. Wersje 1.0.0 i 2.0.0 z tego projektu możesz zaktualizować bez odinstalowywania. Obok APK znajdziesz sumę SHA-256.
 
 ## Roadmap
 
-Propozycje dalszego rozwoju w sugerowanej kolejności. Zakres i terminy pozostają otwarte.
+Planowane funkcje i kolejność mogą się zmienić.
 
-- Wygodniejsza obsługa większych klastrów — wyszukiwanie po nazwie i ID, ulubione kafelki oraz filtry stanu.
-- Monitoring i alerty — powiadomienia o niedostępnym węźle, wysokim zużyciu RAM i małej ilości wolnego miejsca w magazynie.
-- Zadania i kopie zapasowe — dziennik zadań klastra, podgląd ostatnich kopii oraz obsługa migawek CT i VM.
-- Praca z wieloma serwerami — profile połączeń, przełączanie klastrów i migracja CT lub VM między węzłami.
+- **2.2.0** — tryb kiosku, PIN, biometria i zapamiętywanie sesji.
+- **2.3.0** — alerty i monitorowanie dostępności usług.
+- **2.4.0** — kopie zapasowe, migawki i historia zadań.
+- **2.5.0** — migracje oraz obsługa wielu klastrów.
+
+[Pełna lista zmian od 2.0.0](https://github.com/OjciecGryzoniusz/ProxBoard/compare/v2.0.0...v2.1.0)

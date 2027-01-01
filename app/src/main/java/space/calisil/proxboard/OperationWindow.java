@@ -367,6 +367,7 @@ abstract class OperationWindow extends Ui {
         } else if(plan instanceof NodePlan) {
             message=Lang.s(R.string.node_settings_saved);
         } else if(plan.removing()) {
+            if(guest!=null) board.forget(guest.item);
             message=Lang.s(R.string.proxmox_confirmed_deletion_of_the_guest);
         } else if(((GuestPlan)plan).create) {
             message=!((GuestPlan)plan).vm?Lang.s(R.string.container_created_you_can_start_it):

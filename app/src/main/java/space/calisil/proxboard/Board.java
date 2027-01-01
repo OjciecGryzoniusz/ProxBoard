@@ -7,8 +7,22 @@ import android.widget.*;
 import java.util.*;
 import java.text.SimpleDateFormat;
 import org.json.JSONObject;
+import static space.calisil.proxboard.Lang.s;
 
 final class Board extends Ui {
+    final TileStore store;
+    final Deck deck;
+    private TileEditor editor;
+    private GuestBar bar;
+    private int area;
+    private List<Cluster.Item> shown=Collections.emptyList();
+    private final List<Cluster.Item> cells=new ArrayList<>();
+    private final Map<Integer,String> headers=new HashMap<>();
+    private boolean folded;
+    private String dragging;
+    private View dragTarget;
+    private final List<GuestTile> phoneCards=new ArrayList<>();
+    private boolean mobileGrouped;
     private final MainActivity host;
     final PveClient client;
     private final SharedPreferences prefs;
@@ -41,10 +55,13 @@ final class Board extends Ui {
         this.host=host;
         this.client=client;
         prefs=host.prefs;
+        store=new TileStore(host,client);
+        deck=store.deck;
         layout();
     }
 
     private void dismiss() {
+        editor=null;
         menuOptions=null;
         menuState=null;
         updateButton=null;
@@ -63,13 +80,21 @@ final class Board extends Ui {
 
     void layout() {
         dismiss();
+        dragging=null;
+        dragTarget=null;
         wide=width()>=740;
         int railWidth=Math.min(395,Math.max(270,Math.round(width()*.29f)));
         int inset=width()>950?22:14;
-        int area=width()-(wide?railWidth:0)-inset*2;
-        columns=area>=925?3:area>=484?2:1;
+        area=width()-(wide?railWidth:0)-inset*2;
+        columns=deck.layout.columns(area);
+        cells.clear();
+        headers.clear();
+        phoneCards.clear();
+        mobileGrouped=false;
         LinearLayout root=box(wide);
         root.setBackgroundColor(BG);
+        root.setFocusableInTouchMode(true);
+        root.requestFocus();
         LinearLayout main=col();
         LinearLayout left=col();
         left.setBackgroundColor(RAIL);
@@ -82,10 +107,13 @@ final class Board extends Ui {
             left.addView(pad(brand(34),inset,20));
             pad(main,inset,14);
         } else {
-            ScrollView scroll=new ScrollView(a);
-            grow(root,scroll);
-            scroll.addView(pad(main,inset,14));
-            main.addView(brand(32));
+            ScrollView phoneScroll=new ScrollView(a);
+            grow(root,phoneScroll);
+            phoneScroll.addView(pad(main,inset,14));
+            LinearLayout top=brand(32);
+            grow(top,new Space(a));
+            add(top,settingsButton(),46,46,0);
+            main.addView(top);
             gap(main,10);
             left=main;
         }
@@ -96,6 +124,10 @@ final class Board extends Ui {
         freshness=small(Lang.s(R.string.connecting));
         heading.addView(freshness);
         gap(heading,10);
+        if(wide) {
+            add(heading,settingsButton(),46,46,0);
+            gap(heading,8);
+        }
         refresh=symbol(Art.REFRESH,TEXT,Lang.s(R.string.refresh));
         press(refresh,CARD,12,BORDER,host::refresh);
         add(heading,pad(refresh,12,12),46,46,0);
@@ -123,7 +155,18 @@ final class Board extends Ui {
             ScrollView nodeScroll=new ScrollView(a);
             nodeScroll.addView(pad(nodes,inset,0));
             grow(left,nodeScroll);
-        } else left.addView(nodes);
+        } else {
+            left.addView(nodes);
+            ImageView collapse=symbol(Art.CHEVRON,MUTED,s(R.string.fold_nodes));
+            collapse.setRotation(folded?180:0);
+            add(label,pad(collapse,10,10),40,40,0);
+            nodes.setVisibility(folded?View.GONE:View.VISIBLE);
+            press(label,BG,10,0,()->{
+                folded=!folded;
+                nodes.setVisibility(folded?View.GONE:View.VISIBLE);
+                collapse.setRotation(folded?180:0);
+            });
+        }
 
         LinearLayout nav=row();
         press(nav,GOLD,14,0,this::menu);
@@ -142,7 +185,7 @@ final class Board extends Ui {
         (wide?left:root).addView(footer);
 
         LinearLayout guests=row();
-        grow(guests,title(width()<460?Lang.s(R.string.guests):Lang.s(R.string.virtual_machines_and_containers)));
+        grow(guests,title(area<490?Lang.s(R.string.guests):Lang.s(R.string.virtual_machines_and_containers)));
         count=small("");
         guests.addView(count);
         gap(guests,10);
@@ -150,8 +193,10 @@ final class Board extends Ui {
         create.setTextSize(14);
         guests.addView(pad(create,12,5));
         main.addView(guests);
+        gap(main,9);
+        bar=new GuestBar(host,main,area,deck,this::searchChanged,this::sortFilter);
         gap(main,12);
-        empty=pad(small(Lang.s(R.string.loading_resources)),0,12);
+        empty=pad(small(Lang.s(R.string.loading_resources)),12,15);
         main.addView(empty);
         if (wide) {
             grid=new GridView(a);
@@ -160,7 +205,7 @@ final class Board extends Ui {
             grid.setVerticalSpacing(dp(12));
             grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
             grid.setAdapter(adapter);
-            grid.setOnItemClickListener((parent,v,i,id) -> open(adapter.getItem(i)));
+            grid.setOnItemClickListener((parent,v,i,id) -> { if(adapter.isEnabled(i)) open(adapter.getItem(i)); });
             grow(main,grid);
         } else {
             grid=null;
@@ -169,6 +214,13 @@ final class Board extends Ui {
         }
         host.content(root,true);
         render();
+    }
+
+    private ImageView settingsButton() {
+        ImageView v=symbol(Art.TILES,GOLD,s(R.string.settings));
+        v.setTooltipText(s(R.string.settings));
+        press(v,CARD,12,BORDER,this::settings);
+        return pad(v,12,12);
     }
 
     void busy(boolean value) {
@@ -187,7 +239,7 @@ final class Board extends Ui {
         data=snapshot;
         timestamp=time.format(new Date());
         error=null;
-        if (!data.hasNode(selected)) selected=null;
+        if (selected!=null && !data.hasNode(selected)) pickNode(null);
         Set<String> keys=new HashSet<>();
         for (List<Cluster.Item> group:Arrays.asList(data.nodes,data.guests)) {
             for (Cluster.Item item:group) {
@@ -233,7 +285,7 @@ final class Board extends Ui {
             empty.setText(error==null?Lang.s(R.string.loading_resources):Lang.s(R.string.try_refreshing_or_switch_accounts_in));
             return;
         }
-        visible=data.new Selection(selected,prefs.getBoolean("hide",false));
+        visible=data.new Selection(selected,prefs.getBoolean("hide",false) && deck.status!=Deck.Status.STOPPED);
         summary.removeAllViews();
         stat("CPU",Fmt.percent(visible.cpu),visible.cpu,GOLD);
         gap(summary,8);
@@ -241,23 +293,118 @@ final class Board extends Ui {
         gap(summary,8);
         stat(width()<800?Lang.s(R.string.disks):Lang.s(R.string.storage),Fmt.usage(visible.disk,visible.diskMax),Fmt.ratio(visible.disk,visible.diskMax),BLUE);
         drawNodes();
-        int n=visible.machines.size();
-        count.setText(visible.vms+" VM   ·   "+(n-visible.vms)+" CT");
+        guests();
+    }
+
+    private void pickNode(String key) {
+        if(Objects.equals(key,selected)) return;
+        selected=key;
+        store.load(key);
+        if(overlay!=null) overlay.dismiss();
+        layout();
+    }
+
+    private void settings() {
+        dismiss();
+        bar.hideKeyboard();
+        overlay=new AppSettings(host,this,scope()).open();
+    }
+
+    private void sortFilter() {
+        dismiss();
+        List<Cluster.Item> items=data==null?Collections.emptyList():data.new Selection(selected,false).machines;
+        overlay=new PanelOptions(host,store,scope()).sort(items,()->{
+            searchChanged();
+        });
+    }
+
+    private void customize(Cluster.Item g) {
+        if(g==null) return;
+        dismiss();
+        bar.hideKeyboard();
+        editor=new TileEditor(host,store,g,shown,()->{ if(!closed) guests(); });
+        overlay=editor.show(436);
+    }
+
+    void picked(android.net.Uri uri) { if(editor!=null) editor.picked(uri); }
+
+    void forget(Cluster.Item item) {
+        String file=store.customIcon(item.id());
+        if(file!=null) host.icons.store(file,null,ok->{});
+        store.forget(item.id());
+    }
+
+    private void searchChanged() {
+        if(data==null) { bar.update(); return; }
+        // Explicit status filters override the legacy hide-stopped option.
+        visible=data.new Selection(selected,prefs.getBoolean("hide",false) && deck.status!=Deck.Status.STOPPED);
+        guests();
+        if(grid!=null) grid.setSelection(0);
+    }
+
+    private void guests() {
+        if(closed || dragging!=null || visible==null) return;
+        bar.update();
+        if(deck.layout.manual()) deck.include(data.new Selection(selected,false).machines);
+        shown=deck.select(visible.machines);
+        int n=shown.size(), vms=0;
+        for(Cluster.Item item:shown) if(item.vm()) vms++;
+        count.setText(deck.filtered()?n+" / "+visible.machines.size():vms+" VM   ·   "+(n-vms)+" CT");
         empty.setVisibility(n==0?View.VISIBLE:View.GONE);
-        empty.setText(Lang.s(R.string.no_visible_vms_or_cts_check));
-        if (wide) adapter.notifyDataSetChanged();
+        if(n==0) {
+            empty.setText(s(deck.filtered()?R.string.no_matches:R.string.no_visible_vms_or_cts_check));
+            if(deck.filtered()) press(empty,PANEL,11,BORDER,()->{deck.clear();searchChanged();});
+            else {empty.setBackground(null);empty.setOnClickListener(null);}
+        }
+        cells.clear();
+        headers.clear();
+        String last=null;
+        for(Cluster.Item item:shown) {
+            String label=deck.label(item);
+            if(deck.layout.group && !deck.layout.manual() && !label.equalsIgnoreCase(last)) {
+                while(cells.size()%columns!=0) cells.add(null);
+                headers.put(cells.size(),PanelOptions.category(label));
+                for(int i=0;i<columns;i++) cells.add(null);
+                last=label;
+            }
+            cells.add(item);
+        }
+        if(wide) adapter.notifyDataSetChanged();
         else {
+            // Keep the existing phone rows across ticks and edits with unchanged geometry.
+            if(!mobileGrouped && headers.isEmpty() && n==phoneCards.size()) {
+                for(int i=0;i<n;i++) phoneCards.get(i).bind(shown.get(i));
+                return;
+            }
+            mobileGrouped=!headers.isEmpty();
+            phoneCards.clear();
             mobileGrid.removeAllViews();
-            for(int i=0;i<n;i+=columns) {
-                LinearLayout row=row();
-                for(int j=0;j<columns;j++) {
-                    if (j>0) gap(row,10);
-                    grow(row,i+j<n?new GuestTile().bind(visible.machines.get(i+j)):new Space(a));
+            for(int i=0;i<cells.size();i+=columns) {
+                if(headers.containsKey(i)) mobileGrid.addView(header(headers.get(i)));
+                else {
+                    LinearLayout row=row();
+                    for(int j=0;j<columns;j++) {
+                        if(j>0) gap(row,10);
+                        Cluster.Item item=i+j<cells.size()?cells.get(i+j):null;
+                        if(item==null) grow(row,new Space(a));
+                        else {
+                            GuestTile card=new GuestTile();
+                            phoneCards.add(card);
+                            grow(row,card.bind(item));
+                        }
+                    }
+                    mobileGrid.addView(row);
                 }
-                mobileGrid.addView(row);
                 gap(mobileGrid,12);
             }
         }
+    }
+
+    private TextView header(String label) {
+        TextView title=single(txt(label,15,GOLD,true));
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        title.setMinHeight(dp(28));
+        return title;
     }
 
     private void stat(String label,String amount,double fraction,int color) {
@@ -337,48 +484,104 @@ final class Board extends Ui {
     }
 
     /** Rebind measurements in place instead of inflating dozens of views per guest per tick. */
+
     private final class GuestTile {
         final LinearLayout tile=col();
-        final ImageView icon=symbol(Art.BOX,MINT,null);
-        final TextView name=single(txt("",17,TEXT,true)), sub=single(txt("",12,MUTED,false));
-        final TextView state=txt("",11,MUTED,true);
+        final ImageView icon=symbol(Art.BOX,MINT,s(R.string.edit_tile));
+        final ImageView star=symbol(Art.STAR,MUTED,null);
+        final TextView name=single(txt("",deck.layout.size==2?19:17,TEXT,true));
+        final TextView sub=single(txt("",12,MUTED,false)), state=txt("",11,MUTED,true);
+        final TextView category=single(txt("",12,GOLD,true)), uptime=single(small(""));
         final TextView cpu=txt("",13,TEXT,true), ram=txt("",13,TEXT,true), disk=txt("",13,TEXT,true);
         final TextView diskLabel=single(small(""));
         final Art.Bar cpuBar=new Art.Bar(a,0,GOLD), ramBar=new Art.Bar(a,0,MINT), diskBar=new Art.Bar(a,0,BLUE);
         final Art.Chart chart=new Art.Chart(a,Collections.emptyList(),GOLD,false);
+        final boolean compact=deck.layout.size==0;
         Cluster.Item bound;
+        String boundFile;
+        boolean boundStar;
+        int iconRevision;
 
         GuestTile() {
             tile.setTag(this);
             press(tile,CARD,17,BORDER,() -> open(bound));
-            pad(tile,width()>=970?18:13,16);
+            tile.setOnLongClickListener(v->{
+                if(!deck.layout.manual()) { customize(bound); return true; }
+                dragging=bound.id();
+                boolean started=v.startDragAndDrop(android.content.ClipData.newPlainText("",""),
+                        new View.DragShadowBuilder(v),dragging,0);
+                if(!started) dragging=null;
+                return started;
+            });
+            tile.setOnDragListener((v,e)->drag(e));
+            pad(tile,compact?11:deck.layout.size==2?19:15,compact?10:14);
             LinearLayout head=row();
             icon.setBackground(round(BG,11,0));
-            add(head,pad(icon,8,8),40,40,0);
-            gap(head,10);
+            icon.setOnClickListener(v->customize(bound));
+            icon.setFocusable(true);
+            add(head,pad(icon,8,8),42,42,0);
+            gap(head,compact?7:10);
             LinearLayout label=col();
             label.addView(name);
             gap(label,4);
             label.addView(sub);
             grow(head,label);
-            gap(head,4);
-            head.addView(state);
+            press(star,CARD,12,0,()->{
+                store.star(bound.id(),!deck.starred(bound));
+                guests();
+            });
+            add(head,pad(star,10,10),44,44,0);
             tile.addView(head);
-            gap(tile,16);
-            LinearLayout cpuLine=row();
-            cpuLine.addView(small("CPU"));
-            gap(cpuLine,14);
-            add(cpuLine,chart,0,16,1);
-            gap(cpuLine,14);
-            cpuLine.addView(cpu);
-            tile.addView(cpuLine);
-            gap(tile,5);
-            tile.addView(cpuBar,FILL,dp(5));
-            metric(small("RAM"),ram,ramBar);
-            metric(diskLabel,disk,diskBar);
+            gap(tile,compact?5:10);
+            LinearLayout info=row();
+            info.addView(state);
+            gap(info,8);
+            grow(info,category);
+            if(deck.layout.has(Deck.UPTIME)) info.addView(uptime);
+            tile.addView(info);
+            if(deck.layout.has(Deck.CPU)) {
+                gap(tile,compact?7:12);
+                LinearLayout cpuLine=row();
+                cpuLine.addView(small("CPU"));
+                gap(cpuLine,14);
+                add(cpuLine,deck.layout.has(Deck.CHART)?chart:new Space(a),0,16,1);
+                gap(cpuLine,14);
+                cpuLine.addView(cpu);
+                tile.addView(cpuLine);
+                gap(tile,5);
+                tile.addView(cpuBar,FILL,dp(5));
+            }
+            if(deck.layout.has(Deck.RAM)) metric(small("RAM"),ram,ramBar);
+            if(deck.layout.has(Deck.DISK)) metric(diskLabel,disk,diskBar);
+        }
+        private boolean drag(DragEvent event) {
+            if(dragging==null || bound==null || event.getLocalState()!=dragging) return false;
+            switch(event.getAction()) {
+                case DragEvent.ACTION_DRAG_ENTERED:
+                    dragTarget=tile;
+                    tile.setBackground(round(PANEL,17,GOLD));
+                    break;
+                case DragEvent.ACTION_DRAG_EXITED:
+                    press(tile,CARD,17,BORDER,()->open(bound));
+                    if(dragTarget==tile) dragTarget=null;
+                    break;
+                case DragEvent.ACTION_DROP:
+                    if(deck.move(shown,dragging,bound.id())) store.save();
+                    break;
+                case DragEvent.ACTION_DRAG_ENDED:
+                    if(dragTarget!=null) {
+                        GuestTile target=(GuestTile)dragTarget.getTag();
+                        press(dragTarget,CARD,17,BORDER,()->open(target.bound));
+                        dragTarget=null;
+                    }
+                    dragging=null;
+                    tile.post(Board.this::guests);
+                    break;
+            }
+            return true;
         }
         private void metric(TextView label,TextView value,Art.Bar bar) {
-            gap(tile,11);
+            gap(tile,compact?7:11);
             LinearLayout r=row();
             grow(r,label);
             gap(r,5);
@@ -388,24 +591,37 @@ final class Board extends Ui {
             tile.addView(bar,FILL,dp(5));
         }
         View bind(Cluster.Item g) {
-            if (bound==g) return tile;
-            if (bound==null || !bound.name.equals(g.name) || !bound.id().equals(g.id())) {
+            boolean marked=deck.starred(g);
+            boolean changed=bound==null || !bound.id().equals(g.id()) || !bound.name.equals(g.name);
+            if(changed || boundStar!=marked) {
+                boundStar=marked;
+                star.setImageDrawable(new Art.Symbol(marked?Art.MARKED:Art.STAR,marked?GOLD:MUTED));
+                star.setSelected(marked);
+                star.setContentDescription(s(marked?R.string.unstar:R.string.star_tile)+" · "+g.name);
+            }
+            String file=store.customIcon(g.id());
+            if(changed || !Objects.equals(file,boundFile) || iconRevision!=store.iconRevision) {
+                icon.setContentDescription(s(R.string.edit_tile)+" · "+g.name);
                 icon.setTag(null);
                 icon.setBackground(round(BG,11,0));
                 icon.setImageDrawable(new Art.Symbol(g.vm()?Art.SCREEN:Art.BOX,g.vm()?BLUE:MINT));
+                if(file!=null) host.icons.custom(file,icon);
+                iconRevision=store.iconRevision;
+                boundFile=file;
             }
-            if (prefs.getBoolean("icons",true)) host.icons.bind(g.name,icon);
-            name.setText(g.name);
-            sub.setText(g.label()+"   ·   "+g.node);
+            if(file==null && prefs.getBoolean("icons",true)) host.icons.bind(g.name,icon);
+            if(changed) name.setText(g.name);
+            if(changed || !bound.node.equals(g.node)) sub.setText(g.label()+"   ·   "+g.node);
+            category.setText(deck.layout.group && !deck.layout.manual()?"":deck.label(g));
+            uptime.setText(g.live()?Fmt.uptime(g.uptime):"—");
             if (bound==null || !bound.status.equals(g.status)) setStatus(state,g);
             cpu.setText(g.live()?Fmt.percent(g.cpu):"—");
-            chart.update(samples.getOrDefault(g.id(),Collections.emptyList()));
+            if(deck.layout.has(Deck.CHART)) chart.update(samples.getOrDefault(g.id(),Collections.emptyList()));
             cpuBar.update(g.live()?g.cpu:-1,GOLD);
             ram.setText(Fmt.usage(g.live()?g.ram:-1,g.ramMax));
             ramBar.update(g.live()?Fmt.ratio(g.ram,g.ramMax):-1,MINT);
-            // VM boot volume capacity is distinct from guest filesystem usage.
             long used=g.live()&&!g.vm()?g.disk:-1;
-            diskLabel.setText(g.vm()?Lang.s(R.string.boot_disk):Lang.s(R.string.disk));
+            diskLabel.setText(g.vm()?s(R.string.boot_disk):s(R.string.disk));
             disk.setText(g.vm()?(g.diskMax>0?Fmt.bytes(g.diskMax):"—"):Fmt.usage(used,g.diskMax));
             diskBar.update(Fmt.ratio(used,g.diskMax),BLUE);
             bound=g;
@@ -414,17 +630,34 @@ final class Board extends Ui {
     }
 
     private final class GuestAdapter extends BaseAdapter {
-        public int getCount() { return visible==null?0:visible.machines.size(); }
-        public Cluster.Item getItem(int i) { return visible.machines.get(i); }
-        public long getItemId(int i) { return getItem(i).vmid; }
+        public int getCount() { return cells.size(); }
+        public Cluster.Item getItem(int i) { return cells.get(i); }
+        public long getItemId(int i) { return getItem(i)==null?-1L-i:getItem(i).vmid; }
         public boolean hasStableIds() { return true; }
+        public boolean areAllItemsEnabled() { return false; }
+        public boolean isEnabled(int i) { return i>=0 && i<cells.size() && cells.get(i)!=null; }
+        public int getViewTypeCount() { return 4; }
+        public int getItemViewType(int i) { return isEnabled(i)?0:headers.containsKey(i)?1:headers.containsKey(i-i%columns)?2:3; }
         public View getView(int i,View recycled,ViewGroup parent) {
+            if(headers.containsKey(i)) return header(headers.get(i));
+            if(getItem(i)==null) {
+                Space space=new Space(a);
+                // GridView sizes a row from its last cell, including padding cells.
+                if(headers.containsKey(i-i%columns)) space.setMinimumHeight(dp(28));
+                else {
+                    View filler=recycled==null?new GuestTile().tile:recycled;
+                    filler.setVisibility(View.INVISIBLE);
+                    return filler;
+                }
+                return space;
+            }
             GuestTile card=recycled==null?new GuestTile():(GuestTile)recycled.getTag();
             return card.bind(getItem(i));
         }
     }
 
     private void open(Cluster.Item item) {
+        bar.hideKeyboard();
         dismiss();
         details=new Details(host,client,data,item,()->{
             if(item.host()) create(item.node);
@@ -484,27 +717,26 @@ final class Board extends Ui {
     }
 
     void menu() {
+        bar.hideKeyboard();
         dismiss();
         LinearLayout menu=pad(col(),16,18);
         menu.setBackground(round(PANEL,18,BORDER));
         menu.addView(title(Lang.s(R.string.select_view)));
         gap(menu,8);
         menuOptions=col();
-        boolean compact=height()<435;
+        boolean compact=height()<390;
         if (compact) menu.addView(menuOptions);
         else {
             ScrollView menuScroll=new ScrollView(a);
             menuScroll.addView(menuOptions);
             // Reserve room for live node changes without moving the other controls.
             int rows=Math.max(4,1+(data==null?0:data.nodes.size()));
-            add(menu,menuScroll,FILL,Math.min(height()-330,rows*54),0);
+            add(menu,menuScroll,FILL,Math.min(height()-276,rows*54),0);
         }
         drawOptions();
         gap(menu,10);
         line(menu);
         gap(menu,10);
-        menu.addView(button(Lang.s(R.string.settings),false,this::settings));
-        gap(menu,8);
         updateButton=button("",false,() -> { dismiss(); host.updates.open(); });
         updateLabels();
         menu.addView(updateButton);
@@ -539,11 +771,9 @@ final class Board extends Ui {
         String key=n==null?null:n.node;
         boolean active=Objects.equals(selected,key);
         LinearLayout opt=row();
-        press(opt,active?0xff393323:PANEL,10,0,() -> {
-            selected=key;
+        press(opt,active?(GOLD & 0x00ffffff)|0x20000000:PANEL,10,0,() -> {
             overlay.dismiss();
-            render();
-            if (grid!=null) grid.setSelection(0);
+            pickNode(key);
         });
         grow(opt,single(txt(n==null?Lang.s(R.string.entire_cluster):n.name,16,active?GOLD:TEXT,true)));
         if (n!=null) opt.addView(status(n));
@@ -552,73 +782,13 @@ final class Board extends Ui {
         gap(l,2);
     }
 
-    private void settings() {
-        dismiss();
-        ScrollView scroll=new ScrollView(a);
-        scroll.setBackground(round(PANEL,18,BORDER));
-        LinearLayout box=pad(col(),22,22);
-        scroll.addView(box);
-        box.addView(txt(Lang.s(R.string.settings),23,TEXT,true));
-        gap(box,16);
-        box.addView(title(Lang.s(R.string.app_language)));
-        gap(box,8);
-        String[] language={Lang.english()?"en":"pl"};
-        box.addView(new Languages(host).selector(code->language[0]=code));
-        gap(box,16);
-        box.addView(title(Lang.s(R.string.refresh_interval)));
-        gap(box,8);
-        int[] values={5,10,20,30,60};
-        LinearLayout rates=row();
-        int[] interval={prefs.getInt("seconds",10)};
-        for(int seconds:values) {
-            TextView v=button(seconds+" s",seconds==interval[0],() -> {});
-            v.setTextSize(13);
-            pad(v,2,6);
-            v.setOnClickListener(t -> {
-                interval[0]=seconds;
-                for (int i=0;i<rates.getChildCount();i++) {
-                    if (!(rates.getChildAt(i) instanceof TextView)) continue;
-                    TextView child=(TextView)rates.getChildAt(i);
-                    child.setBackground(round(t==child?GOLD:BORDER,10,0));
-                    child.setTextColor(t==child?BG:TEXT);
-                }
-            });
-            if (rates.getChildCount()>0) gap(rates,6);
-            grow(rates,v);
+    void settingsSaved(String language,boolean refresh) {
+        if(Lang.english()!=language.equals("en")) {
+            host.configureLanguage(language);
+            taskText=null;
+            error=null;
         }
-        box.addView(rates);
-        gap(box,10);
-        String[] keys={"hide","full","awake","icons"};
-        String[] labels={Lang.s(R.string.hide_stopped_vms_and_cts),Lang.s(R.string.full_screen),Lang.s(R.string.keep_screen_on),Lang.s(R.string.download_project_icons)};
-        Switch[] switches=new Switch[keys.length];
-        for (int i=0;i<keys.length;i++) {
-            Switch toggle=new Switch(a);
-            toggle.setText(labels[i]);
-            toggle.setTextSize(15);
-            toggle.setTextColor(TEXT);
-            toggle.setChecked(prefs.getBoolean(keys[i],i!=0));
-            add(box,toggle,FILL,52,0);
-            switches[i]=toggle;
-        }
-        box.addView(small(Lang.s(R.string.icons_from_selfh_st_icons_cc)));
-        gap(box,22);
-        box.addView(button(Lang.s(R.string.save),true,() -> {
-            SharedPreferences.Editor edit=prefs.edit().putInt("seconds",interval[0]);
-            for(int i=0;i<keys.length;i++) edit.putBoolean(keys[i],switches[i].isChecked());
-            boolean changed=Lang.english()!=language[0].equals("en");
-            if(changed && working) {
-                Toast.makeText(a,Lang.s(R.string.wait_for_the_previous_task_to),Toast.LENGTH_LONG).show();
-                return;
-            }
-            edit.putString("language",language[0]).apply();
-            if(changed) {
-                host.configureLanguage(language[0]);
-                taskText=null;
-                error=null;
-            }
-            layout();
-            host.refresh();
-        }));
-        overlay=dialog(scroll,410,AUTO,false);
+        layout();
+        if(refresh) host.refresh();
     }
 }

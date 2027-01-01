@@ -27,7 +27,7 @@ final class Languages extends Ui {
         for(String code:new String[]{"pl","en"}) {
             LinearLayout row=pad(row(),16,14);
             TextView mark=pad(txt(code.toUpperCase(java.util.Locale.ROOT),13,GOLD,true),9,7);
-            mark.setBackground(round(0xff393323,9,0));
+            mark.setBackground(round((GOLD & 0x00ffffff)|0x20000000,9,0));
             row.addView(mark);gap(row,14);
             grow(row,txt("pl".equals(code)?"Polski":"English",18,TEXT,true));
             ImageView arrow=symbol(Art.CHEVRON,GOLD,null);

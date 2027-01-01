@@ -483,4 +483,67 @@
     <string name="you_may_need_to_extend_the" formatted="false">" W VM może być konieczne rozszerzenie partycji i systemu plików."</string>
     <string name="your_version_is_newer" formatted="false">"Masz nowszą wersję"</string>
     <string name="yyyy_mm_dd_hh_mm" formatted="false">"dd.MM.yyyy, HH:mm"</string>
+    <string name="personalize" formatted="false">"Personalizacja"</string>
+    <string name="sort_filter" formatted="false">"Sortowanie i filtry"</string>
+    <string name="guest_status" formatted="false">"Stan"</string>
+    <string name="ram_used" formatted="false">"Zużycie RAM"</string>
+    <string name="capacity" formatted="false">"Rozmiar dysku"</string>
+    <string name="manual_order" formatted="false">"Ręcznie"</string>
+    <string name="no_category" formatted="false">"Bez kategorii"</string>
+    <string name="sort_by" formatted="false">"SORTUJ WEDŁUG"</string>
+    <string name="ascending" formatted="false">"Rosnąco"</string>
+    <string name="descending" formatted="false">"Malejąco"</string>
+    <string name="pin_stars" formatted="false">"Ulubione na początku"</string>
+    <string name="group_category" formatted="false">"Grupuj według kategorii"</string>
+    <string name="manual_hint" formatted="false">"Przytrzymaj kafelek i przeciągnij go na inny. Dotknij ikony, aby go edytować. Przy ręcznej kolejności grupowanie i pierwszeństwo ulubionych są wyłączone."</string>
+    <string name="filter_guests" formatted="false">"FILTRUJ KAFELKI"</string>
+    <string name="both_types" formatted="false">"CT + VM"</string>
+    <string name="any_state" formatted="false">"Wszystkie"</string>
+    <string name="other_state" formatted="false">"Inne"</string>
+    <string name="only_stars" formatted="false">"Tylko ulubione"</string>
+    <string name="tile_category" formatted="false">"KATEGORIA"</string>
+    <string name="all_categories" formatted="false">"Wszystkie kategorie"</string>
+    <string name="filter_hint" formatted="false">"Kolejność zostaje zapisana dla tego widoku. Zmiana widoku czyści wyszukiwanie i filtry."</string>
+    <string name="clear_filters" formatted="false">"Wyczyść filtry"</string>
+    <string name="apply_panel" formatted="false">"Zastosuj"</string>
+    <string name="tile_size" formatted="false">"ROZMIAR KAFELKÓW"</string>
+    <string name="compact_tiles" formatted="false">"Małe"</string>
+    <string name="normal_tiles" formatted="false">"Średnie"</string>
+    <string name="large_tiles" formatted="false">"Duże"</string>
+    <string name="scope_hint" formatted="false">"Rozmiar i parametry kafelków zapisują się osobno dla tego widoku. Liczba kolumn zależy od szerokości ekranu."</string>
+    <string name="tile_metrics" formatted="false">"PARAMETRY NA KAFELKACH"</string>
+    <string name="cpu_chart" formatted="false">"Wykres CPU"</string>
+    <string name="edit_tile_hint" formatted="false">"Dotknij ikony kafelka, aby zmienić obraz lub kategorię. Gwiazdka dodaje kafelek do ulubionych."</string>
+    <string name="app_theme" formatted="false">"WYGLĄD CAŁEJ APLIKACJI"</string>
+    <string name="black_theme" formatted="false">"Czarne tło (AMOLED)"</string>
+    <string name="system_color" formatted="false">"Kolor systemowy (Material You)"</string>
+    <string name="accent_color" formatted="false">"KOLOR AKCENTU"</string>
+    <string name="gold_color" formatted="false">"Złoty"</string>
+    <string name="orange_color" formatted="false">"Pomarańczowy"</string>
+    <string name="pink_color" formatted="false">"Różowy"</string>
+    <string name="purple_color" formatted="false">"Fioletowy"</string>
+    <string name="blue_color" formatted="false">"Niebieski"</string>
+    <string name="cyan_color" formatted="false">"Turkusowy"</string>
+    <string name="mint_color" formatted="false">"Miętowy"</string>
+    <string name="color_hint" formatted="false">"Ciemne kolory są rozjaśniane dla czytelności tekstu."</string>
+    <string name="panel_defaults" formatted="false">"Domyślne"</string>
+    <string name="color_error" formatted="false">"Podaj sześć cyfr szesnastkowych, np. #FFD053."</string>
+    <string name="edit_tile" formatted="false">"Edytuj kafelek"</string>
+    <string name="category_example" formatted="false">"np. Multimedia"</string>
+    <string name="favorite_tile" formatted="false">"Ulubione"</string>
+    <string name="tile_icon" formatted="false">"IKONA KAFELKA"</string>
+    <string name="pick_icon" formatted="false">"Wybierz obraz"</string>
+    <string name="reset_icon" formatted="false">"Przywróć automatyczną ikonę"</string>
+    <string name="local_only" formatted="false">"Ikona i kategoria zostaną zapisane tylko na tym urządzeniu. Etykiety w Proxmoxie pozostaną bez zmian."</string>
+    <string name="icon_busy" formatted="false">"Przygotowywanie…"</string>
+    <string name="icon_error" formatted="false">"Nie udało się zapisać ikony. Spróbuj użyć pliku PNG lub JPEG."</string>
+    <string name="clear_search" formatted="false">"Wyczyść wyszukiwanie"</string>
+    <string name="search_guests" formatted="false">"Szukaj po nazwie, ID, węźle lub tagu"</string>
+    <string name="search_short" formatted="false">"Nazwa lub ID"</string>
+    <string name="fold_nodes" formatted="false">"Pokaż lub ukryj węzły"</string>
+    <string name="no_matches" formatted="false">"Brak pasujących kafelków. Dotknij, aby wyczyścić filtry."</string>
+    <string name="unstar" formatted="false">"Usuń z ulubionych"</string>
+    <string name="star_tile" formatted="false">"Dodaj do ulubionych"</string>
+    <string name="tile_position" formatted="false">"POZYCJA NA LIŚCIE"</string>
+    <string name="tab_general" formatted="false">"Ogólne"</string>
 </resources>

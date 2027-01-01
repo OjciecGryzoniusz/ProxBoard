@@ -27,6 +27,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("board", MODE_PRIVATE);
+        Ui.appearance(this);
         String code=prefs.getString("language","");
         configureLanguage(code);
         icons = new Icons(getApplicationContext());
@@ -158,10 +159,16 @@ public final class MainActivity extends Activity {
     }
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
+        Ui.appearance(this);
         updates.dismiss();
         if (board != null) board.layout();
         else if (login != null) login.layout();
         else new Languages(this).welcome();
+    }
+    @Override protected void onActivityResult(int request,int result,android.content.Intent data) {
+        super.onActivityResult(request,result,data);
+        if(request==TileEditor.PICK && board!=null)
+            board.picked(result==RESULT_OK && data!=null?data.getData():null);
     }
     @Override public void onBackPressed() {
         if (login != null && login.back()) return;

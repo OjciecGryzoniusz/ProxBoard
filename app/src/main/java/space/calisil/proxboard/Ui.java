@@ -12,10 +12,31 @@ import android.widget.*;
 import java.util.*;
 
 class Ui {
-    static final int BG = 0xff0c1119, RAIL = 0xff101722, CARD = 0xff182231, PANEL = 0xff141d2a,
-            BORDER = 0xff2a384a, TEXT = 0xfff1f5fb, MUTED = 0xffa4b4c9, GOLD = 0xffffd053,
+    static final int DEFAULT_ACCENT=0xffffd053;
+    static int BG=0xff0c1119, RAIL=0xff101722, CARD=0xff182231, PANEL=0xff141d2a, GOLD=DEFAULT_ACCENT;
+    static final int BORDER=0xff2a384a, TEXT=0xfff1f5fb, MUTED=0xffa4b4c9,
             MINT = 0xff5fe1b5, BLUE = 0xff83afff, RED = 0xffff8588, DIM = 0xff354254,
             FILL = ViewGroup.LayoutParams.MATCH_PARENT, AUTO = ViewGroup.LayoutParams.WRAP_CONTENT;
+    static void appearance(MainActivity host) {
+        boolean black=host.prefs.getBoolean("black",false);
+        BG=black?Color.BLACK:0xff0c1119;
+        RAIL=black?Color.BLACK:0xff101722;
+        CARD=black?0xff0d1015:0xff182231;
+        PANEL=black?0xff090b10:0xff141d2a;
+        int accent=host.prefs.getInt("accent",DEFAULT_ACCENT);
+        if(android.os.Build.VERSION.SDK_INT>=31 && host.prefs.getBoolean("dynamic",false))
+            accent=host.getColor(android.R.color.system_accent1_200);
+        GOLD=readable(accent);
+        host.getWindow().setStatusBarColor(BG);
+        host.getWindow().setNavigationBarColor(BG);
+        host.getWindow().setBackgroundDrawable(new ColorDrawable(BG));
+    }
+    // Lighten very dark user colours so the dark text on filled buttons remains legible.
+    static int readable(int color) {
+        while(Color.luminance(color)<.36f)
+            color=Color.rgb((Color.red(color)*4+255)/5,(Color.green(color)*4+255)/5,(Color.blue(color)*4+255)/5);
+        return color;
+    }
     final Activity a;
     Ui(Activity context) { a = context; }
     int dp(float value) { return Math.round(value * a.getResources().getDisplayMetrics().density); }

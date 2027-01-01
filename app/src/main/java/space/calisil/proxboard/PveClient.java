@@ -24,6 +24,7 @@ final class PveClient implements PveOps.Transport {
     private volatile Session session;
     private String challenge;
     private String account;
+    String account() { return account; }
     private long issuedAt;
     private volatile boolean closed;
 
@@ -145,15 +146,16 @@ final class PveClient implements PveOps.Transport {
             if (code != 200) {
                 // Expose field names only. A server may echo credentials in validation messages.
                 String fields="";
-                if (code==400 && authenticated) {
-                    try (InputStream input=c.getErrorStream()) {
+                // On Android 8 disconnect() alone can leave a rejected login's error stream open.
+                try (InputStream input=code>=400?c.getErrorStream():c.getInputStream()) {
+                    if (code==400 && authenticated && input!=null) {
                         JSONObject errors=new JSONObject(new String(read(input,65536),StandardCharsets.UTF_8)).optJSONObject("errors");
                         if(errors!=null) for(java.util.Iterator<String> it=errors.keys();it.hasNext();) {
                             String key=it.next();
                             if(key.matches("[a-zA-Z0-9_-]{1,32}")) fields+=(fields.isEmpty()?"":", ")+key;
                         }
-                    } catch(Exception ignored) {}
-                }
+                    }
+                } catch(Exception ignored) {}
                 throw new HttpError(code, fields);
             }
             try (InputStream input = c.getInputStream()) {

@@ -212,15 +212,64 @@ public class Verify extends Instrumentation {
         });
         if(exact(w.getWindow().getDecorView(),label,false)!=null)throw new AssertionError(label);
     }
-    void settings(String menu,String button,String language,String save)throws Exception{
-        java.lang.reflect.Method open=board.getClass().getDeclaredMethod("menu");
-        open.setAccessible(true);
-        runOnMainSync(()->{try{open.invoke(board);}catch(Exception e){throw new RuntimeException(e);}});
+    private void appSettings(boolean en)throws Exception{
+        String root=en?"Settings":"Ustawienia", personal=en?"Personalization":"Personalizacja";
+        View icon=control(root);
+        if(!(icon instanceof ImageView))throw new AssertionError("Expected settings icon");
+        runOnMainSync(()->{
+            View panel=a.getWindow().getDecorView();
+            if(exact(panel,personal,true)!=null)throw new AssertionError("Direct personalization shortcut");
+            icon.performClick();
+        });
         w=(Dialog)member(board,"overlay");
-        expect(menu);click(button);
-        w=(Dialog)member(board,"overlay");expect(language);
-        click(language);click(save);
+        expect(root);expect(personal);
+        if(!expect(en?"General":"Ogólne").isSelected())throw new AssertionError("Open General first");
+        expect(en?"English":"Polski");
+        absent(en?"Compact":"Małe");
+    }
+    private void personalization(boolean en)throws Exception{
+        appSettings(en);
+        click(en?"Personalization":"Personalizacja");
+        expect(en?"Compact":"Małe");
+        absent(en?"REFRESH INTERVAL":"ODŚWIEŻANIE");
+    }
+    private void nodeMenu(boolean en)throws Exception{
+        runOnMainSync(a::onBackPressed);
+        w=(Dialog)member(board,"overlay");
+        expect(en?"Entire cluster":"Cały klaster");
+        expect(en?"Sign out":"Wyloguj się");
+        absent(en?"Settings":"Ustawienia");
+        absent(en?"Personalization":"Personalizacja");
+        close();
+    }
+    private void settings(boolean en)throws Exception{
+        nodeMenu(en);
+        appSettings(en);
+        click(en?"Polski":"English");click(en?"Save":"Zapisz");
         grid=waitView(GridView.class,null);
+    }
+    private void checkSettingsDraft()throws Exception{
+        SharedPreferences prefs=a.getSharedPreferences("board",0);
+        int before=prefs.getInt("seconds",10);
+        boolean dark=prefs.getBoolean("black",false);
+        int rate=before==30?20:30;
+        appSettings(false);
+        click(rate+" s");
+        click("Personalizacja");
+        click("Czarne tło (AMOLED)");
+        runOnMainSync(()->{
+            w.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_BACK));
+            w.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_BACK));
+        });
+        if(!expect("Ogólne").isSelected() || !expect(rate+" s").isSelected())
+            throw new AssertionError("General draft lost");
+        click("Personalizacja");
+        if(((Switch)expect("Czarne tło (AMOLED)")).isChecked()==dark)
+            throw new AssertionError("Personalization draft lost");
+        click("Ogólne");click("Anuluj");
+        if(prefs.getInt("seconds",10)!=before || prefs.getBoolean("black",false)!=dark)
+            throw new AssertionError("Cancelled settings were saved");
+        report("Settings navigation, drafts, Back and cancellation OK");
     }
     void select(String label,String option)throws Exception{
         Spinner spin=(Spinner)searchByLabel(w.getWindow().getDecorView(),label,Spinner.class);
@@ -281,7 +330,158 @@ public class Verify extends Instrumentation {
         click(name);active();expect(ok?"Complete":"Check result");
         report((ok?"OK ":"Expected failure ")+name);
     }
+
+    private View control(String name)throws Exception {
+        View[] found={null};
+        for(int i=0;i<55;i++){
+            runOnMainSync(()->found[0]=exact(a.getWindow().getDecorView(),name,true));
+            if(found[0]!=null)return found[0];
+            Thread.sleep(250);
+        }
+        throw new AssertionError("Missing control "+name);
+    }
+    private void hit(String name)throws Exception {
+        View v=control(name);
+        runOnMainSync(v::performClick);
+    }
+    private void popup(String name)throws Exception {
+        hit(name);
+        w=(Dialog)member(board,"overlay");
+        if(w==null || !w.isShowing())throw new AssertionError("Dialog "+name);
+    }
+    private void query(String value,int count)throws Exception {
+        EditText text=(EditText)member(member(board,"bar"),"search");
+        runOnMainSync(()->text.setText(value));
+        checkCount(count);
+    }
+    private void switchView(String name,int count)throws Exception {
+        runOnMainSync(a::onBackPressed);
+        w=(Dialog)member(board,"overlay");
+        click(name);
+        grid=waitView(GridView.class,null);
+        checkCount(count);
+    }
+    private void order()throws Exception {
+        View sort=(View)member(member(board,"bar"),"sort");
+        runOnMainSync(sort::performClick);
+        w=(Dialog)member(board,"overlay");
+        expect("Sortowanie i filtry");
+    }
+    private void firstGuest(int vmid)throws Exception {
+        if(((Number)member(grid.getItemAtPosition(0),"vmid")).intValue()!=vmid)
+            throw new AssertionError("Expected first guest "+vmid);
+    }
+
+    private void assertPersisted()throws Exception {
+        Object store=member(board,"store"), client=member(board,"client");
+        java.lang.reflect.Constructor<?> ctor=store.getClass().getDeclaredConstructor(Context.class,client.getClass());
+        ctor.setAccessible(true);
+        Object other=ctor.newInstance(a,client);
+        Object deck=member(other,"deck");
+        if(!((java.util.Set<?>)member(deck,"stars")).contains("lxc/101") ||
+           !"Zdjęcia".equals(((java.util.Map<?,?>)member(deck,"labels")).get("lxc/101")))
+            throw new AssertionError("Per-profile state was not saved");
+        java.lang.reflect.Method profile=store.getClass().getDeclaredMethod("profile",String.class,String.class);
+        profile.setAccessible(true);
+        String id=(String)member(store,"profile");
+        String url="https://127.0.0.1:8006";
+        if(!id.equals(profile.invoke(null,url,"viewer@lab")) || id.equals(profile.invoke(null,url,"viewer@pam"))
+                || id.equals(profile.invoke(null,"https://127.0.0.1:8443","viewer@lab")))
+            throw new AssertionError("Endpoint or realm isolation");
+        report("Profile persistence and isolation OK");
+    }
+    void panel()throws Exception {
+        board=member(a,"board");
+        grid=waitView(GridView.class,null);
+        checkCount(8);
+        firstGuest(101);
+        query("ATLas 101",1);
+        query("ORION 101",0);
+        query("imMIch",1);
+        hit("Dodaj do ulubionych · immich");
+        query("",8);
+        hit("Tylko ulubione");
+        checkCount(1);
+        popup("Edytuj kafelek · immich");
+        EditText category=find(w.getWindow().getDecorView(),EditText.class,null);
+        runOnMainSync(()->category.setText("Zdjęcia"));
+        click("Zapisz");
+        hit("Tylko ulubione");
+        query("ZDJECIA",1);
+        query("",8);
+        hit("Dodaj do ulubionych · vaultwarden");
+        assertPersisted();
+        report("Local search, favorites and categories OK");
+        checkSettingsDraft();
+        order();
+        click("VM");click("Wył.");click("Nazwa");
+        click("Zastosuj");
+        checkCount(1);firstGuest(105);
+        order();click("Wyczyść filtry");
+        checkCount(8);firstGuest(108);
+        order();
+        click("Ulubione na początku");click("Grupuj według kategorii");
+        click("Zastosuj");waitView(TextView.class,"Bez kategorii");
+        order();click("Grupuj według kategorii");click("Zastosuj");
+        checkCount(8);firstGuest(101);
+        personalization(false);
+        click("Małe");click("Czas pracy");click("Miętowy");click("Czarne tło (AMOLED)");
+        click("Zapisz");
+        grid=waitView(GridView.class,null);
+        checkCount(8);
+        int compact=grid.getNumColumns();
+        if(!a.getSharedPreferences("board",0).getBoolean("black",false))throw new AssertionError("OLED");
+        switchView("atlas",4);
+        firstGuest(101);
+        personalization(false);click("Duże");click("Dysk");click("Zapisz");
+        grid=waitView(GridView.class,null);
+        int large=grid.getNumColumns();
+        if(compact<large)throw new AssertionError("Unexpected column count");
+        order();click("ID");click("Malejąco");click("Zastosuj");firstGuest(107);
+        switchView("Cały klaster",8);
+        if(compact!=grid.getNumColumns())throw new AssertionError("Cluster layout not restored");
+        firstGuest(101);
+        hit("Tylko ulubione");checkCount(2);
+        switchView("atlas",4);
+        if(large!=grid.getNumColumns())throw new AssertionError("Node layout not restored");
+        firstGuest(107);
+        personalization(false);click("Domyślne");click("Zapisz");
+        grid=waitView(GridView.class,null);
+        order();click("Rosnąco");click("Zastosuj");
+        switchView("Cały klaster",8);
+        order();click("Ręcznie");click("Zastosuj");
+        firstGuest(101);
+        popup("Edytuj kafelek · immich");
+        fill("POZYCJA NA LIŚCIE","2");click("Zapisz");
+        firstGuest(102);
+        switchView("atlas",4);
+        switchView("Cały klaster",8);
+        firstGuest(102);
+        query("immich",1);
+        query("",8);firstGuest(102);
+        popup("Edytuj kafelek · immich");
+        fill("POZYCJA NA LIŚCIE","1");click("Zapisz");
+        firstGuest(101);
+        report("Manual order saved and restored");
+        order();click("ID");click("Ulubione na początku");click("Zastosuj");
+        firstGuest(101);
+        hit("Usuń z ulubionych · vaultwarden");
+        popup("Edytuj kafelek · immich");
+        EditText label=find(w.getWindow().getDecorView(),EditText.class,null);
+        runOnMainSync(()->label.setText(""));
+        click("Ulubione");click("Zapisz");
+        hit("Tylko ulubione");checkCount(0);hit("Tylko ulubione");checkCount(8);
+        personalization(false);click("Domyślne");click("Zapisz");
+        grid=waitView(GridView.class,null);
+        settings(false);
+        personalization(true);expect("Compact");expect("CPU graph");close();
+        hit("Favorites only");checkCount(0);hit("Favorites only");checkCount(8);
+        settings(true);
+        checkCount(8);firstGuest(101);
+        report("ALL PANEL TESTS PASSED");
+    }
     void extended()throws Exception{
+        panel();
         board=member(a,"board");
         grid=waitView(GridView.class,null);
         checkCount(8);
@@ -312,7 +512,7 @@ public class Verify extends Instrumentation {
         open(0);erase("CT","101","immich","faildelete",false,false);
         checkCount(8);
         open(4);erase("VM","105","debian","cancel",false,false);close();
-        settings("Cały klaster","Ustawienia","English","Zapisz");
+        settings(false);
         waitView(TextView.class,"Entire cluster");
         englishGuest(0);expect("Delete CT");expect("Start");expect("Resume");
         erase("CT","101","immich","cancel",true,false);close();
@@ -329,7 +529,7 @@ public class Verify extends Instrumentation {
         englishGuest(4);erase("VM","105","debian","denied",true,false);
         englishGuest(4);erase("VM","105","debian","normal",true,true);
         checkCount(7);
-        settings("Entire cluster","Settings","Polski","Save");
+        settings(true);
         waitView(TextView.class,"Cały klaster");open(0);erase("CT","101","immich","normal",false,true);
         checkCount(6);
         report("ALL EXTENDED TESTS PASSED");

@@ -9,7 +9,8 @@ import java.util.List;
 import static space.calisil.proxboard.Ui.*;
 
 final class Art {
-    static final int SERVER=1, MENU=2, REFRESH=3, CLOSE=4, CHEVRON=5, BOX=6, SCREEN=7, SETTINGS=8;
+    static final int SERVER=1, MENU=2, REFRESH=3, CLOSE=4, CHEVRON=5, BOX=6, SCREEN=7, SETTINGS=8,
+            SEARCH=9, STAR=10, MARKED=11, TILES=12;
 
     static final class Symbol extends Drawable {
         final int type;
@@ -63,6 +64,27 @@ final class Art {
                 case SCREEN:
                     c.drawRoundRect(2,3,22,17,2,2,p);
                     c.drawLine(12,17,12,21,p); c.drawLine(7,21,17,21,p);
+                    break;
+                case SEARCH:
+                    c.drawCircle(10,10,6.6f,p);
+                    c.drawLine(15,15,21,21,p);
+                    break;
+                case STAR:
+                case MARKED:
+                    Path star=new Path();
+                    for(int i=0;i<10;i++) {
+                        double angle=i*Math.PI/5-Math.PI/2;
+                        float r=i%2==0?10:4.9f;
+                        float x=12+r*(float)Math.cos(angle), y=12.5f+r*(float)Math.sin(angle);
+                        if(i==0) star.moveTo(x,y); else star.lineTo(x,y);
+                    }
+                    star.close();
+                    if(type==MARKED) p.setStyle(Paint.Style.FILL_AND_STROKE);
+                    c.drawPath(star,p);
+                    break;
+                case TILES:
+                    for(int x:new int[]{3,14}) for(int y:new int[]{3,14})
+                        c.drawRoundRect(x,y,x+7,y+7,1.5f,1.5f,p);
                     break;
                 case SETTINGS:
                     for (int y : new int[]{6,12,18}) {

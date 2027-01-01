@@ -5,7 +5,7 @@ import java.util.*;
 /** One atomic snapshot. Node membership comes exclusively from PVE node records. */
 final class Cluster {
     static final class Item {
-        final String type, node, name, status;
+        final String type, node, name, status, tags;
         final int vmid;
         final double cpu;
         final long cpus, ram, ramMax, disk, diskMax, uptime;
@@ -13,6 +13,11 @@ final class Cluster {
 
         Item(String type, String node, String name, int vmid, String status, boolean shared,
              double cpu, long cpus, long ram, long ramMax, long disk, long diskMax, long uptime) {
+            this(type,node,name,vmid,status,shared,cpu,cpus,ram,ramMax,disk,diskMax,uptime,"");
+        }
+        Item(String type, String node, String name, int vmid, String status, boolean shared,
+             double cpu, long cpus, long ram, long ramMax, long disk, long diskMax, long uptime, String tags) {
+            this.tags = tags;
             this.type = type;
             this.node = node;
             this.vmid = vmid;

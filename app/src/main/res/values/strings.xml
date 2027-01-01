@@ -483,4 +483,67 @@
     <string name="you_may_need_to_extend_the" formatted="false">" You may need to extend the partition and file system inside the VM."</string>
     <string name="your_version_is_newer" formatted="false">"Your version is newer"</string>
     <string name="yyyy_mm_dd_hh_mm" formatted="false">"yyyy-MM-dd, HH:mm"</string>
+    <string name="personalize" formatted="false">"Personalization"</string>
+    <string name="sort_filter" formatted="false">"Sort and filter"</string>
+    <string name="guest_status" formatted="false">"Status"</string>
+    <string name="ram_used" formatted="false">"RAM used"</string>
+    <string name="capacity" formatted="false">"Disk size"</string>
+    <string name="manual_order" formatted="false">"Manual"</string>
+    <string name="no_category" formatted="false">"Uncategorized"</string>
+    <string name="sort_by" formatted="false">"SORT BY"</string>
+    <string name="ascending" formatted="false">"Ascending"</string>
+    <string name="descending" formatted="false">"Descending"</string>
+    <string name="pin_stars" formatted="false">"Favorites first"</string>
+    <string name="group_category" formatted="false">"Group by category"</string>
+    <string name="manual_hint" formatted="false">"Hold a tile and drag it onto another tile. Tap its icon to customize it. Manual order takes precedence over grouping and favorite priority."</string>
+    <string name="filter_guests" formatted="false">"FILTER TILES"</string>
+    <string name="both_types" formatted="false">"CT + VM"</string>
+    <string name="any_state" formatted="false">"All"</string>
+    <string name="other_state" formatted="false">"Other"</string>
+    <string name="only_stars" formatted="false">"Favorites only"</string>
+    <string name="tile_category" formatted="false">"CATEGORY"</string>
+    <string name="all_categories" formatted="false">"All categories"</string>
+    <string name="filter_hint" formatted="false">"The sort order is saved for this view. Switching views clears search and filters."</string>
+    <string name="clear_filters" formatted="false">"Clear filters"</string>
+    <string name="apply_panel" formatted="false">"Apply"</string>
+    <string name="tile_size" formatted="false">"TILE SIZE"</string>
+    <string name="compact_tiles" formatted="false">"Compact"</string>
+    <string name="normal_tiles" formatted="false">"Standard"</string>
+    <string name="large_tiles" formatted="false">"Large"</string>
+    <string name="scope_hint" formatted="false">"Tile size and metrics are saved separately for this view. The number of columns adapts to screen width."</string>
+    <string name="tile_metrics" formatted="false">"TILE METRICS"</string>
+    <string name="cpu_chart" formatted="false">"CPU graph"</string>
+    <string name="edit_tile_hint" formatted="false">"Tap a tile icon to change its image or category. Tap the star to mark a favorite."</string>
+    <string name="app_theme" formatted="false">"APP THEME"</string>
+    <string name="black_theme" formatted="false">"Black background (AMOLED)"</string>
+    <string name="system_color" formatted="false">"System accent (Material You)"</string>
+    <string name="accent_color" formatted="false">"ACCENT COLOR"</string>
+    <string name="gold_color" formatted="false">"Gold"</string>
+    <string name="orange_color" formatted="false">"Orange"</string>
+    <string name="pink_color" formatted="false">"Pink"</string>
+    <string name="purple_color" formatted="false">"Purple"</string>
+    <string name="blue_color" formatted="false">"Blue"</string>
+    <string name="cyan_color" formatted="false">"Cyan"</string>
+    <string name="mint_color" formatted="false">"Mint"</string>
+    <string name="color_hint" formatted="false">"Dark accents are lightened to keep text readable."</string>
+    <string name="panel_defaults" formatted="false">"Defaults"</string>
+    <string name="color_error" formatted="false">"Use six hex digits, e.g. #FFD053."</string>
+    <string name="edit_tile" formatted="false">"Edit tile"</string>
+    <string name="category_example" formatted="false">"e.g. Media"</string>
+    <string name="favorite_tile" formatted="false">"Favorite"</string>
+    <string name="tile_icon" formatted="false">"TILE ICON"</string>
+    <string name="pick_icon" formatted="false">"Choose an image"</string>
+    <string name="reset_icon" formatted="false">"Restore automatic icon"</string>
+    <string name="local_only" formatted="false">"The icon and category are saved only on this device. Proxmox tags stay unchanged."</string>
+    <string name="icon_busy" formatted="false">"Preparing…"</string>
+    <string name="icon_error" formatted="false">"Could not save this icon. Try a PNG or JPEG file."</string>
+    <string name="clear_search" formatted="false">"Clear search"</string>
+    <string name="search_guests" formatted="false">"Search by name, ID, node or tag"</string>
+    <string name="search_short" formatted="false">"Name or ID"</string>
+    <string name="fold_nodes" formatted="false">"Show or hide nodes"</string>
+    <string name="no_matches" formatted="false">"No matching tiles. Tap to clear filters."</string>
+    <string name="unstar" formatted="false">"Remove from favorites"</string>
+    <string name="star_tile" formatted="false">"Add to favorites"</string>
+    <string name="tile_position" formatted="false">"POSITION IN RESULTS"</string>
+    <string name="tab_general" formatted="false">"General"</string>
 </resources>

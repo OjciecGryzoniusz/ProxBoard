@@ -18,7 +18,8 @@ final class Resources {
                     obj.optInt("shared", 0) == 1 || obj.optBoolean("shared"),
                     obj.optDouble("cpu", -1), obj.optLong("maxcpu", -1),
                     obj.optLong("mem", -1), obj.optLong("maxmem", -1),
-                    obj.optLong("disk", -1), obj.optLong("maxdisk", -1), obj.optLong("uptime", -1)));
+                    obj.optLong("disk", -1), obj.optLong("maxdisk", -1), obj.optLong("uptime", -1),
+                    obj.optString("tags", "")));
         }
         return new Cluster(items);
     }
