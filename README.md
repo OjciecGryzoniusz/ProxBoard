@@ -2,7 +2,7 @@
 
 **Panel Proxmox VE na tablety i telefony z Androidem 8.0 lub nowszym.** Na jednym ekranie sprawdzisz kondycję klastra, obciążenie węzłów i stan usług. Dotknij kafelka, aby zobaczyć wykresy, zmienić zasoby lub uruchomić kontener LXC (CT) albo maszynę wirtualną (VM).
 
-**[Pobierz APK 2.1.0](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.1.0/ProxBoard-2.1.0.apk)** · [Co się zmieniło](https://github.com/OjciecGryzoniusz/ProxBoard/releases/tag/v2.1.0) · [Obsługa panelu](#panel-w-wersji-210) · [Pierwsze połączenie](#pierwsze-połączenie) · [Roadmap](#roadmap)
+**[Pobierz APK 2.2.0](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.2.0/ProxBoard-2.2.0.apk)** · [Co się zmieniło](https://github.com/OjciecGryzoniusz/ProxBoard/releases/tag/v2.2.0) · [Ochrona i kiosk](#ochrona-i-tryb-kiosku) · [Alerty i usługi](#alerty-i-usługi) · [Pierwsze połączenie](#pierwsze-połączenie) · [Roadmap](#roadmap)
 
 ![Panel klastra z węzłami po lewej i kafelkami CT oraz VM po prawej](docs/panel.png)
 
@@ -23,18 +23,46 @@
 | Tworzenie i usuwanie | Utwórz CT z szablonu lub VM z ISO albo z pustym dyskiem. Usunięcie wyłączonego CT lub VM wymaga przepisania ID i nazwy oraz potwierdzenia ryzyka. |
 | Ustawienia węzła | Zmień DNS, strefę czasową, notatki, opóźnienie startu gości, cel zużycia RAM dla ballooningu i adres MAC dla Wake-on-LAN. |
 | Panel na tablecie | Wybierz polski lub angielski, interwał odświeżania, pełny ekran, blokadę wygaszania i widoczność wyłączonych CT i VM. |
+| Ochrona i kiosk | Włącz PIN, biometrię lub zaszyfrowany zapis sesji. Na wspólnym ekranie korzystaj z kiosku z blokadą edycji. |
+| Alerty | Sprawdzaj stan klastra oraz usług HTTPS i TCP. Zobacz historię awarii i przywrócenia działania. |
 | Aktualizacje | Sprawdzaj stabilne wydania na GitHubie ręcznie lub raz dziennie. Pobierz APK i zatwierdź instalację w Androidzie. |
 
 **Przed pierwszą zmianą** sprawdź nazwę, ID i węzeł. Dostępność działań zależy od uprawnień konta i wersji PVE. Do stałego wyświetlania danych na tablecie warto użyć konta tylko do odczytu.
 
-## Panel w wersji 2.1.0
+## Ochrona i tryb kiosku
+
+Dotknij **czterech kwadratów → Ochrona**. Ustawienia są dostępne wyłącznie przez tę ikonę. **Zapisz** zatwierdza zmiany we wszystkich czterech zakładkach. Zamknięcie okna krzyżykiem porzuca niezapisane zmiany.
+
+1. Włącz **Chroń aplikację PIN-em**, wpisz od 6 do 12 cyfr i powtórz kod. To lokalny PIN aplikacji. Po przejściu do tła ProxBoard zablokuje dostęp do panelu. Możesz też wybrać **☰ → Zablokuj aplikację**. Utrata PIN-u może wymagać wyczyszczenia danych aplikacji w Androidzie, łącznie z lokalnymi ustawieniami i zapamiętaną sesją.
+2. Jeśli masz skonfigurowaną obsługiwaną biometrię, możesz zaznaczyć **Odblokuj biometrią**. Na Androidzie 8 służy do tego czytnik odcisków palców. Na nowszych urządzeniach aplikacja używa okna systemowego. PIN działa również bez czytnika. Po zmianie zapisanych odcisków może być konieczne wyłączenie i ponowne włączenie biometrii w ProxBoard.
+3. Aby wrócić do sesji po zamknięciu aplikacji, zaznacz **Zapamiętaj sesję PVE**. Po odblokowaniu ProxBoard sprawdzi bilet na serwerze. Jeśli sesja wygasła lub serwer ją odrzucił, zaloguj się ponownie. **Wyloguj się** usuwa zapisany bilet i wyłącza jego zapamiętywanie.
+4. Na tablecie ściennym zaznacz **Włącz kiosk po zapisaniu**. Panel pozostaje na pełnym ekranie i blokuje wygaszanie. Dostępne są odczyty, szczegóły gości, odświeżanie i wybór węzła. Aplikacja blokuje edycję i polecenia zarządzania. Wyjdź przez **kłódkę** w prawym górnym rogu i użyj PIN-u lub biometrii. Po zamknięciu procesu aplikacja wymaga odblokowania.
+5. Możesz dodatkowo poprosić Androida o przypięcie ekranu. System może wymagać potwierdzenia lub włączenia funkcji w ustawieniach urządzenia. Sam tryb podglądu w ProxBoard pozwala przechodzić do innych aplikacji. Na współdzielonym tablecie korzystaj z konta PVE tylko do odczytu.
+
+## Alerty i usługi
+
+Wybierz **cztery kwadraty → Alerty → Monitoruj klaster i usługi**. Zapisz zmiany. Dzwonek otwiera **Centrum alertów** ze stanem usług i historią 50 ostatnich zdarzeń. **Sprawdź teraz** wymusza odczyt. Reguły i historia są powiązane z adresem PVE i kontem na tym urządzeniu.
+
+- **Klaster** jest sprawdzany podczas odświeżania widocznego panelu, również w kiosku. Aplikacja zgłasza utratę połączenia z API, niedostępne węzły i opcjonalnie niedziałające CT i VM oznaczone gwiazdką. Wybór pojedynczego węzła i filtry nie ograniczają monitoringu.
+- **Progi** dotyczą obciążenia CPU, zajętości RAM każdego węzła i zajętości magazynów. Domyślnie wynoszą 90%. Wpisz 0, aby wyłączyć wybrany próg. Współdzielony magazyn o tym samym identyfikatorze jest liczony raz.
+- **Usługi** dodawaj przyciskiem **+ Dodaj usługę**. Podaj unikalną nazwę i adres. Możesz zapisać maksymalnie osiem usług i wybrać odstęp 30 sekund, minutę lub pięć minut. Pomiary pokazują czas odpowiedzi z urządzenia.
+- **HTTPS** wykonuje GET, np. `https://serwer.example.org/health`. Kody 200–399 oznaczają dostępność. Aplikacja nie podąża za przekierowaniami. Wymaga certyfikatu zaufanego przez Androida i nie korzysta z wyjątków TLS zapisanych dla PVE. Używaj adresów przeznaczonych do sprawdzania dostępności, bez loginów, haseł i tokenów.
+- **TCP** otwiera i zamyka połączenie, np. `tcp://192.0.2.10:443`. Otwarty port potwierdza przyjęcie połączenia. Poprawność działania aplikacji zweryfikujesz dokładniej przez dedykowany adres HTTPS.
+- **Powiadomienia** są opcjonalne. Alarm powstaje po 1, 2 lub 3 kolejnych błędach (domyślnie 2). Jeden poprawny odczyt kończy alarm. W powiadomieniu widać liczby zmian. Szczegóły są w aplikacji.
+- **Testy w tle** dotyczą tylko zapisanych usług HTTPS i TCP. Android planuje je co około 15 minut, ale może je opóźniać. Wylogowanie zatrzymuje zadanie. Po ponownym uruchomieniu urządzenia otwórz panel, aby wznowić harmonogram. Testy z urządzenia poza siecią lokalną mogą zgłaszać niedostępność usług w LAN.
+
+![Centrum alertów z przykładowym progiem CPU i pomiarem usługi TCP](docs/alerty.png)
+
+*Na ilustracji testowy próg CPU wynosi 20%. W ustawieniach początkowych próg to 90%.*
+
+## Wyszukiwanie i personalizacja
 
 - **Wyszukiwarka** nad kafelkami CT i VM działa od razu. Wpisz fragment nazwy, ID, nazwę węzła, tag PVE lub kategorię. Możesz połączyć kilka słów, np. `atlas CT 101`. Wielkość liter i polskie znaki nie mają znaczenia.
 - **Gwiazdka na kafelku** dodaje lub usuwa pozycję z ulubionych. Gwiazdka obok wyszukiwarki pokazuje tylko ulubione.
 - **Suwaki obok wyszukiwarki** otwierają sortowanie i filtry. Wybierz CT lub VM, stan i kategorię. Możesz przypiąć ulubione na początku każdej grupy. Jawny wybór wyłączonych maszyn pozwala je zobaczyć także przy włączonym ukrywaniu. Wyszukiwanie i filtry dotyczą tylko listy gości. Zmiana widoku je czyści.
 - **Kolejność ręczna** działa po wybraniu **Ręcznie → Zastosuj**. Przytrzymaj kafelek i przeciągnij go na inny lub dotknij ikony usługi i wpisz pozycję. Przy aktywnym filtrze przesuwasz tylko widoczne pozycje. Wybranie innej metody sortowania przywraca ustawienia grupowania i pierwszeństwa ulubionych.
 - **Ikona usługi** otwiera edycję kafelka. Nadaj kategorię, wybierz obraz z urządzenia lub przywróć automatyczną ikonę. Dotknięcie nazwy albo parametrów nadal prowadzi do szczegółów maszyny. Zwykłe przytrzymanie kafelka poza trybem ręcznym także otwiera edycję.
-- **Ustawienia** otwiera wyłącznie ikona czterech kwadratów w prawym górnym rogu panelu. Przełączaj się między zakładkami **Ogólne** i **Personalizacja** bez utraty zmian. **Zapisz** zatwierdza obie zakładki. **×** zamyka okno bez zapisu. W menu **☰** znajdziesz wybór widoku, aktualizacje i wylogowanie.
+- **Ustawienia** otwiera wyłącznie ikona czterech kwadratów w prawym górnym rogu panelu. Przełączaj się między zakładkami **Ogólne** i **Personalizacja** bez utraty zmian. **Zapisz** zatwierdza zmiany we wszystkich zakładkach. **×** zamyka okno bez zapisu. W menu **☰** znajdziesz wybór widoku, aktualizacje i wylogowanie.
 - W zakładce **Personalizacja** ustawisz wygląd kafelków. Wybierz mały, średni lub duży rozmiar oraz widoczne odczyty CPU, wykres CPU, RAM, dysk i czas pracy. W tej samej sekcji zmienisz tło na czarne (AMOLED) i akcent na kolor z palety, własny kod HEX albo kolor systemowy Material You (Android 12+).
 - **Na telefonie** dotknięcie nagłówka węzłów zwija ich listę, żeby szybciej przejść do wyszukiwarki.
 
@@ -46,20 +74,37 @@ ProxBoard zapamiętuje układ i sortowanie oddzielnie dla klastra i każdego wę
 
 ## Roadmap
 
-Propozycje dalszego rozwoju w sugerowanej kolejności. Zakres i terminy pozostają otwarte.
+**Wydane**
 
-- **2.2.0** — tryb kiosku, PIN, biometria i zapamiętywanie sesji.
-- **2.3.0** — alerty i monitorowanie dostępności usług.
-- **2.4.0** — kopie zapasowe, migawki i historia zadań.
-- **2.5.0** — migracje oraz obsługa wielu klastrów.
+- **1.0.0** — podgląd klastra, węzłów, CT i VM.
+- **2.0.0** — zarządzanie CT i VM, ustawienia węzłów i obsługa języków PL/EN.
+- **2.1.0** — personalizacja, wyszukiwanie, ulubione, filtry i sortowanie.
+- **2.2.0** — kiosk, PIN, biometria i zapis sesji. W tej wersji znalazły się też alerty i monitoring usług planowane pierwotnie na 2.3.0.
+
+**Kolejne etapy**
+
+- **2.4.0** — kopie zapasowe, migawki CT i VM oraz historia zadań.
+- **2.5.0** — profile połączeń, obsługa wielu klastrów i migracje między węzłami.
+
+### Dalsze propozycje
+
+Zakres, kolejność i terminy mogą się zmienić.
+
+| Wersja | Kierunek rozwoju |
+| --- | --- |
+| 3.0.0 | Wbudowany terminal i konsola noVNC |
+| 3.1.0 | Agent do zbierania danych sprzętowych i zaawansowane statystyki |
+| 3.2.0 | Monitorowanie zużycia energii i integracja z Home Assistant |
+| 3.3.0 | Interaktywna mapa infrastruktury |
+| 4.0.0 | Zarządzanie Dockerem i asystent klastra |
 
 ## Instalacja
 
-1. Pobierz [ProxBoard-2.1.0.apk](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.1.0/ProxBoard-2.1.0.apk) z sekcji **Assets** w [GitHub Releases](https://github.com/OjciecGryzoniusz/ProxBoard/releases). Archiwa „Source code” zawierają kod do samodzielnej kompilacji.
-2. Otwórz APK na urządzeniu z Androidem 8.0 lub nowszym i potwierdź instalację. Jeśli masz już wersję 1.0.0 lub 2.0.0 z tego projektu, możesz ją zaktualizować bez odinstalowywania.
+1. Pobierz [ProxBoard-2.2.0.apk](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.2.0/ProxBoard-2.2.0.apk) z sekcji **Assets** w [GitHub Releases](https://github.com/OjciecGryzoniusz/ProxBoard/releases). Archiwa „Source code” zawierają kod do samodzielnej kompilacji.
+2. Otwórz APK na urządzeniu z Androidem 8.0 lub nowszym i potwierdź instalację. Jeśli masz już wersję 1.0.0, 2.0.0 lub 2.1.0 z tego projektu, możesz ją zaktualizować bez odinstalowywania.
 3. Wybierz język, połącz się z serwerem i otwórz menu **☰** w lewym dolnym rogu.
 
-[Podpisane wydanie 2.1.0 (build 7)](https://github.com/OjciecGryzoniusz/ProxBoard/releases/tag/v2.1.0) · [Suma SHA-256](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.1.0/ProxBoard-2.1.0.apk.sha256)
+[Podpisane wydanie 2.2.0 (build 8)](https://github.com/OjciecGryzoniusz/ProxBoard/releases/tag/v2.2.0) · [Suma SHA-256](https://github.com/OjciecGryzoniusz/ProxBoard/releases/download/v2.2.0/ProxBoard-2.2.0.apk.sha256)
 
 ## Pierwsze połączenie
 
@@ -78,7 +123,7 @@ Do monitorowania najlepiej użyć osobnego konta z uprawnieniami odczytu. Widocz
 - Dotknij kafelka, by sprawdzić konfigurację, czas pracy, dyski, sieć i historię CPU oraz RAM z RRD. Mały wykres CPU na kafelku zbiera do 60 ostatnich odczytów w trakcie sesji. Historia w oknie szczegółów pochodzi z serwera.
 - Przy VM kafelek pokazuje pojemność dysku startowego. Zużycie systemów plików w zakładce **Dyski** zależy od działającego QEMU Guest Agent i dostępnych danych. Przy CT pasek pokazuje główny system plików. Dodatkowe punkty montowania mogą nie raportować wolnego miejsca.
 - Dla węzła sekcja magazynów pokazuje wykorzystanie i wolne miejsce. Nośniki fizyczne są osobną listą z modelem, pojemnością i stanem, o ile serwer udostępnia te dane.
-- W ustawieniach można wybrać odświeżanie co 5, 10, 20, 30 lub 60 sekund, pełny ekran, blokadę wygaszania, ikony usług oraz ukrycie zatrzymanych VM i CT. Po przejściu do tła pobieranie cykliczne jest wstrzymywane.
+- W ustawieniach można wybrać odświeżanie co 5, 10, 20, 30 lub 60 sekund, pełny ekran, blokadę wygaszania, ikony usług oraz ukrycie zatrzymanych VM i CT. Po przejściu do tła cykliczne pobieranie zasobów PVE jest wstrzymywane.
 
 ## Wybór języka
 
@@ -157,7 +202,7 @@ Opcja **Sprawdzaj raz dziennie** jest domyślnie wyłączona. Działa, gdy aplik
 
 ## Dane i prywatność
 
-Hasło logowania jest wysyłane do `/access/ticket` w treści POST. Hasło roota nowego CT trafia do PVE w treści żądania utworzenia CT i nie jest zapisywane w preferencjach, adresach URL ani w podsumowaniu. Aplikacja przechowuje bilet sesji i token CSRF w pamięci procesu, próbuje go odnowić po 70 minutach i usuwa go z pamięci aplikacji po wylogowaniu. Na urządzeniu pozostają ostatni adres, zatwierdzone odciski, preferencje i pamięć podręczna ikon. Przekierowania HTTP są wyłączone. Adres panelu musi udostępniać API pod ścieżką `/api2/json`.
+Hasło logowania jest wysyłane do `/access/ticket` w treści POST. Hasło roota nowego CT trafia do PVE w treści żądania utworzenia CT i nie jest zapisywane w preferencjach, adresach URL ani w podsumowaniu. Domyślnie bilet sesji i token CSRF pozostają w pamięci procesu. Po 70 minutach aplikacja próbuje odnowić bilet podczas odświeżania. Po włączeniu zapamiętywania zapisuje zaszyfrowaną sesję (AES-GCM, klucz w Android Keystore). Przywrócenie wymaga lokalnego odblokowania. Po wylogowaniu aplikacja usuwa bilet. Weryfikacja PIN-u wykorzystuje HMAC z kluczem z Android Keystore. Po pięciu błędnych próbach kolejne próby wymagają odczekania. Nazwy i adresy usług oraz historia alertów są przechowywane lokalnie w prywatnych danych aplikacji. Na urządzeniu pozostają ostatni adres, zatwierdzone odciski, preferencje i pamięć podręczna ikon. Przekierowania HTTP są wyłączone. Adres panelu musi udostępniać API pod ścieżką `/api2/json`.
 
 Wybrane ręcznie ikony są zapisywane jako miniatury w prywatnym katalogu aplikacji. ProxBoard otwiera systemowy wybór pliku i odczytuje wybrany obraz. Kategorie, kolejność i ulubione zapisuje na tym urządzeniu. Zmiany wyglądu nie modyfikują konfiguracji PVE.
 
@@ -180,7 +225,7 @@ bash tools/check.sh
 bash tools/build-apk.sh
 ```
 
-Druga komenda tworzy plik `build/local/ProxBoard-2.1.0.apk`. Numer i kod wersji pobiera z `app/build.gradle`. Domyślnie skrypt tworzy lokalny klucz do testów. Własny build z innym podpisem będzie wymagał odinstalowania oficjalnej aplikacji.
+Druga komenda tworzy plik `build/local/ProxBoard-2.2.0.apk`. Numer i kod wersji pobiera z `app/build.gradle`. Domyślnie skrypt tworzy lokalny klucz do testów. Własny build z innym podpisem będzie wymagał odinstalowania oficjalnej aplikacji.
 
 ## Publikacja wydania przez opiekuna projektu
 
@@ -191,7 +236,7 @@ Publikację uruchamia zmiana pliku `.github/apk.sha` na gałęzi `main`. Lokalna
 3. Przetestuj aktualizację. Użyj GitHub CLI z dostępem do repozytorium i uruchom poniższe polecenia w katalogu projektu. Wskaż bieżący podpisany plik APK. Na gałęzi z kodem zapiszesz nazwę, identyfikator i sumę kontrolną pliku. Klucz oraz hasło pozostają na komputerze.
 
 ```sh
-apk=build/local/ProxBoard-2.1.0.apk
+apk=build/local/ProxBoard-2.2.0.apk
 blob=$(base64 < "$apk" | tr -d '\n' | gh api repos/OjciecGryzoniusz/ProxBoard/git/blobs -f encoding=base64 -F content=@- --jq .sha)
 test -n "$blob" && printf '%s %s %s\n' "$blob" "$(shasum -a 256 "$apk" | cut -d' ' -f1)" "$(basename "$apk")" > .github/apk.sha
 ```
@@ -208,11 +253,15 @@ Do automatycznego testu potrzebny jest odblokowany, pusty emulator tabletu w poz
 bash tools/check-emulator.sh emulator-5554
 ```
 
-Skrypt tworzy tymczasową kompilację i oddzielny pakiet testów, uruchamia lokalny symulator HTTPS, konfiguruje przekierowanie ADB i sprawdza m.in. uwierzytelnienie, anulowanie, edycję, zasilanie, odmowy zapisu oraz utworzenie CT i VM na różnych węzłach. Drugi przebieg sprawdza ścieżkę do ustawień, przełączanie zakładek, anulowanie zmian, wyszukiwanie, ulubione, kategorie, rozdzielenie kont, filtry, sortowanie, ręczne pozycje, osobne układy węzłów i zmianę języka podczas sesji. Następnie sprawdza ustawienia węzła i kontenera, blokady usuwania, błędy zadań oraz usunięcie VM i CT na symulatorze. Skrypt porównuje zapisane żądania z oczekiwaną listą. Po zakończeniu usuwa z emulatora zainstalowane przez siebie pakiety testowe i przekierowanie. Właściwy APK nie zawiera symulatora ani testowych danych logowania.
+Test ochrony i alertów sprawdza kiosk, błędny PIN, odtworzenie sesji po ponownym uruchomieniu, usunięcie biletu po wylogowaniu, awarię i powrót do normy. Skrypt tworzy tymczasową kompilację i oddzielny pakiet testów, uruchamia lokalny symulator HTTPS, konfiguruje przekierowanie ADB i sprawdza m.in. uwierzytelnienie, anulowanie, edycję, zasilanie, odmowy zapisu oraz utworzenie CT i VM na różnych węzłach. Ostatni przebieg sprawdza ścieżkę do ustawień, przełączanie zakładek, anulowanie zmian, wyszukiwanie, ulubione, kategorie, rozdzielenie kont, filtry, sortowanie, ręczne pozycje, osobne układy węzłów i zmianę języka podczas sesji. Następnie sprawdza ustawienia węzła i kontenera, blokady usuwania, błędy zadań oraz usunięcie VM i CT na symulatorze. Skrypt porównuje zapisane żądania z oczekiwaną listą. Po zakończeniu usuwa z emulatora zainstalowane przez siebie pakiety testowe i przekierowanie. Właściwy APK nie zawiera symulatora ani testowych danych logowania.
+
+### Test usług na komputerze
+
+Polecenie `python3 -B tools/check-health.py` uruchamia lokalny serwer TLS na wolnym porcie interfejsu zwrotnego i sprawdza klienta HTTPS i TCP. Wymaga Pythona 3.9+, JDK, OpenSSL i narzędzia `keytool`. Certyfikat i testowy magazyn zaufania istnieją tylko w katalogu tymczasowym. Test sprawdza odrzucanie niezaufanego certyfikatu, sześć kodów HTTP, brak automatycznych przekierowań i brak nagłówków uwierzytelniających PVE.
 
 ### Szybkie testy logiki i ręczne próby
 
-`tools/check.sh` sprawdza m.in. porównywanie wersji, adresy APK, harmonogram aktualizacji, domeny logowania, dopasowanie ikon, filtrowanie, agregację, walidację operacji, rozpoznawanie dysków, parametry żądań, ograniczenia zasobów i tworzenie gości. Porównuje też klucze tłumaczeń, sprawdza dostępność tekstów w obu językach, scalanie parametrów sieci, edycję opcji węzła i warunki usunięcia. Dodatkowo można uruchomić symulator API w Pythonie 3.9+ na komputerze z emulatorem lub urządzeniem testowym z ADB. Dane przykładowe są wyłącznie w narzędziach testowych poza aplikacją.
+`tools/check.sh` sprawdza m.in. reguły PIN-u, limity prób, progi i przejścia między stanami alertów, analizę adresów usług, porównywanie wersji, adresy APK, harmonogram aktualizacji, domeny logowania, dopasowanie ikon, filtrowanie, agregację, walidację operacji, rozpoznawanie dysków, parametry żądań, ograniczenia zasobów i tworzenie gości. Porównuje też klucze tłumaczeń, sprawdza dostępność tekstów w obu językach, scalanie parametrów sieci, edycję opcji węzła i warunki usunięcia. Dodatkowo można uruchomić symulator API w Pythonie 3.9+ na komputerze z emulatorem lub urządzeniem testowym z ADB. Dane przykładowe są wyłącznie w narzędziach testowych poza aplikacją.
 
 ```sh
 mkdir -p build

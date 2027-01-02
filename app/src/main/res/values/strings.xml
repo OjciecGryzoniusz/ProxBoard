@@ -546,4 +546,84 @@
     <string name="star_tile" formatted="false">"Add to favorites"</string>
     <string name="tile_position" formatted="false">"POSITION IN RESULTS"</string>
     <string name="tab_general" formatted="false">"General"</string>
+    <string name="tab_protection" formatted="false">"Protection"</string>
+    <string name="tab_alerts" formatted="false">"Alerts"</string>
+    <string name="enable_pin" formatted="false">"Protect the app with a PIN"</string>
+    <string name="lock_hint" formatted="false">"Set a 6–12 digit PIN to use kiosk mode, biometrics and session storage. The app locks when it enters the background. Keep your PIN safe. Resetting it requires clearing app data."</string>
+    <string name="current_pin" formatted="false">"Current PIN"</string>
+    <string name="current_pin_hint" formatted="false">"Only required to change protection settings."</string>
+    <string name="change_pin" formatted="false">"New PIN (optional)"</string>
+    <string name="new_pin" formatted="false">"New PIN"</string>
+    <string name="repeat_pin" formatted="false">"Repeat PIN"</string>
+    <string name="use_biometrics" formatted="false">"Unlock with biometrics"</string>
+    <string name="remember_session" formatted="false">"Remember PVE session"</string>
+    <string name="no_sensor" formatted="false">"Biometrics unavailable. Check your Android screen lock settings."</string>
+    <string name="remember_hint" formatted="false">"Store the encrypted ticket on this device until expiry or sign-out. Your password is never saved."</string>
+    <string name="kiosk_title" formatted="false">"KIOSK MODE"</string>
+    <string name="enter_kiosk" formatted="false">"Start kiosk after saving"</string>
+    <string name="kiosk_hint" formatted="false">"Keep the dashboard on in full screen with editing disabled. Tap the lock and use your PIN or biometrics to exit."</string>
+    <string name="pin_screen" formatted="false">"Ask Android to pin the screen"</string>
+    <string name="pin_screen_hint" formatted="false">"Android may ask for confirmation. Without pinning, other apps are still accessible."</string>
+    <string name="pin_unavailable" formatted="false">"Screen pinning failed. The dashboard is still read-only."</string>
+    <string name="pin_digits" formatted="false">"Use 6 to 12 digits for your PIN."</string>
+    <string name="pin_mismatch" formatted="false">"The PINs do not match."</string>
+    <string name="remove_pin_hint" formatted="false">"Saving will turn off the lock and delete the saved session."</string>
+    <string name="key_error" formatted="false">"Could not use the device key. Check your Android screen lock."</string>
+    <string name="pin_wrong" formatted="false">"Incorrect PIN. Try again."</string>
+    <string name="pin_wait" formatted="false">"Try again in "</string>
+    <string name="lock_now" formatted="false">"Lock app"</string>
+    <string name="exit_kiosk" formatted="false">"Exit kiosk"</string>
+    <string name="return_kiosk" formatted="false">"Back to kiosk"</string>
+    <string name="kiosk_active" formatted="false">"Kiosk · Read only"</string>
+    <string name="unlock_board" formatted="false">"Unlock ProxBoard"</string>
+    <string name="local_pin_hint" formatted="false">"Enter the app PIN you set on this device."</string>
+    <string name="enter_pin" formatted="false">"App PIN"</string>
+    <string name="unlock" formatted="false">"Unlock"</string>
+    <string name="use_pin" formatted="false">"Use PIN"</string>
+    <string name="bio_error" formatted="false">"Authentication failed. Use your PIN."</string>
+    <string name="touch_sensor" formatted="false">"Authenticate on your device."</string>
+    <string name="restoring" formatted="false">"Checking PVE session…"</string>
+    <string name="restore_failed" formatted="false">"Session could not be restored. Sign in again."</string>
+    <string name="session_save_error" formatted="false">"Could not save your session. Check protection settings."</string>
+    <string name="enable_alerts" formatted="false">"Monitor cluster and services"</string>
+    <string name="monitor_hint" formatted="false">"The bell opens service status and alert history. We check the entire cluster on each refresh while the dashboard is visible, regardless of filters."</string>
+    <string name="node_offline_alert" formatted="false">"Node offline"</string>
+    <string name="star_alert" formatted="false">"Favorite CT or VM not running"</string>
+    <string name="usage_limits" formatted="false">"USAGE THRESHOLDS (%)"</string>
+    <string name="limits_hint" formatted="false">"Thresholds apply to each node and storage. Set a value to 0 to disable that threshold."</string>
+    <string name="limit_error" formatted="false">"Enter a number from 0 to 100."</string>
+    <string name="failures_needed" formatted="false">"CONSECUTIVE FAILURES"</string>
+    <string name="confirm_hint" formatted="false">"An alert opens after this many failed checks. One successful check clears it."</string>
+    <string name="service_checks" formatted="false">"Services"</string>
+    <string name="target_hint" formatted="false">"Enter an HTTPS URL such as https://server/health or a TCP target such as tcp://192.0.2.10:443. Never include passwords or tokens. Choose a check interval."</string>
+    <string name="add_target" formatted="false">"+  Add service"</string>
+    <string name="target_name" formatted="false">"Service name"</string>
+    <string name="target_address" formatted="false">"Service address"</string>
+    <string name="target_name_error" formatted="false">"Give each service a unique name."</string>
+    <string name="target_error" formatted="false">"Use https://host/path or tcp://host:port without credentials, query or fragment."</string>
+    <string name="remove_target" formatted="false">"Remove service from list"</string>
+    <string name="android_alerts" formatted="false">"Android notifications"</string>
+    <string name="notify_denied" formatted="false">"System notifications are off. You can still view alerts using the bell."</string>
+    <string name="job_services" formatted="false">"Check services in the background"</string>
+    <string name="job_hint" formatted="false">"HTTPS and TCP services only. Android schedules checks about every 15 minutes and may delay them. Signing out stops checks."</string>
+    <string name="job_error" formatted="false">"Could not schedule background checks."</string>
+    <string name="alert_center" formatted="false">"Alert center"</string>
+    <string name="whole_view" formatted="false">"Entire cluster and monitored services"</string>
+    <string name="active_alarms" formatted="false">"Active alerts"</string>
+    <string name="no_alerts" formatted="false">"No active alerts"</string>
+    <string name="pending_sample" formatted="false">"Pending"</string>
+    <string name="checking_now" formatted="false">"Checking…"</string>
+    <string name="probe_now" formatted="false">"Check now"</string>
+    <string name="alert_history" formatted="false">"Recent events"</string>
+    <string name="empty_history" formatted="false">"Failures and recoveries will appear here."</string>
+    <string name="new_alarms" formatted="false">"New alerts · "</string>
+    <string name="recovered_count" formatted="false">"Resolved · "</string>
+    <string name="problem" formatted="false">"Issue"</string>
+    <string name="recovered" formatted="false">"Recovered"</string>
+    <string name="pve_link" formatted="false">"API connection"</string>
+    <string name="watched_guest" formatted="false">"Favorite CT or VM status"</string>
+    <string name="probe_timeout" formatted="false">"Timed out"</string>
+    <string name="probe_failed" formatted="false">"Connection failed"</string>
+    <string name="check_pending" formatted="false">"Pending confirmation"</string>
+    <string name="add_first" formatted="false">"Add a service before turning on background checks."</string>
 </resources>

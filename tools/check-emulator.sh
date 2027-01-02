@@ -62,6 +62,15 @@ run_test() {
             fi
         done
 }
+run_test 2
+grep -q 'result=ALL PROTECTION TESTS PASSED' result.log
+run_test 3
+grep -q 'result=ALL SESSION TESTS PASSED' result.log
+if grep -Eq '"(POST|DELETE|PUT) /api2/json/nodes/' requests.log; then
+    echo "Unexpected PVE mutation during protection checks" >&2
+    exit 1
+fi
+adb shell -n pm clear space.calisil.proxboard
 run_test 0
 grep -q 'result=ALL TESTS PASSED' result.log
 # Assert ordering at the HTTP boundary too. A cancelled, stale or failed action must not send a start.

@@ -11,6 +11,12 @@ import static space.calisil.proxboard.Lang.s;
 
 final class Board extends Ui {
     final TileStore store;
+    final Monitor monitor;
+    private LinearLayout alertButton;
+    private TextView alertCount;
+    private AlertPanel alerts;
+    private TileEditor hiddenEditor;
+    private android.net.Uri pendingUri;
     final Deck deck;
     private TileEditor editor;
     private GuestBar bar;
@@ -57,10 +63,12 @@ final class Board extends Ui {
         prefs=host.prefs;
         store=new TileStore(host,client);
         deck=store.deck;
+        monitor=new Monitor(host,this,store.profile);
         layout();
     }
 
     private void dismiss() {
+        alerts=null;
         editor=null;
         menuOptions=null;
         menuState=null;
@@ -70,7 +78,33 @@ final class Board extends Ui {
         if (operations!=null) operations.dismiss();
     }
 
+    void cover() {
+        monitor.pause();
+        if(bar!=null) bar.hideKeyboard();
+        if(editor!=null && editor.pending) {
+            hiddenEditor=editor;
+            hiddenEditor.window.hide();
+            overlay=null;
+        }
+        dismiss();
+    }
+
+    void reveal() {
+        layout();
+        if(hiddenEditor!=null) {
+            editor=hiddenEditor;
+            hiddenEditor=null;
+            overlay=editor.window;
+            overlay.show();
+            editor.picked(pendingUri);
+            pendingUri=null;
+        }
+        monitor.start();
+    }
+
     void close() {
+        monitor.close();
+        if(hiddenEditor!=null) hiddenEditor.window.dismiss();
         closed=true;
         dismiss();
         client.close();
@@ -79,6 +113,7 @@ final class Board extends Ui {
     }
 
     void layout() {
+        if(host.locked()) return;
         dismiss();
         dragging=null;
         dragTarget=null;
@@ -118,6 +153,20 @@ final class Board extends Ui {
             left=main;
         }
         LinearLayout heading=row();
+        alertButton=row();
+        alertCount=txt("",13,MINT,true);
+        if(monitor.enabled()) {
+            if(wide) {
+                add(heading,alertButton,AUTO,46,0);
+                gap(heading,8);
+            } else {
+                LinearLayout top=(LinearLayout)main.getChildAt(0);
+                top.addView(alertButton,top.getChildCount()-1,new LinearLayout.LayoutParams(AUTO,dp(46)));
+                Space space=new Space(a);
+                top.addView(space,top.getChildCount()-1,new LinearLayout.LayoutParams(dp(6),dp(1)));
+            }
+            updateAlerts();
+        }
         caption=single(txt("",wide?25:22,TEXT,true));
         grow(heading,caption);
         gap(heading,6);
@@ -191,10 +240,19 @@ final class Board extends Ui {
         gap(guests,10);
         TextView create=button(Lang.s(R.string.create),true,()->create(selected));
         create.setTextSize(14);
-        guests.addView(pad(create,12,5));
+        if(!host.kiosk) guests.addView(pad(create,12,5));
         main.addView(guests);
         gap(main,9);
-        bar=new GuestBar(host,main,area,deck,this::searchChanged,this::sortFilter);
+        if(!host.kiosk) bar=new GuestBar(host,main,area,deck,this::searchChanged,this::sortFilter);
+        else {
+            bar=null;
+            LinearLayout info=pad(row(),12,6);
+            info.setBackground(round(PANEL,12,BORDER));
+            add(info,symbol(Art.LOCK,GOLD,null),17,17,0);
+            gap(info,8);
+            grow(info,txt(s(R.string.kiosk_active),13,GOLD,true));
+            main.addView(info);
+        }
         gap(main,12);
         empty=pad(small(Lang.s(R.string.loading_resources)),12,15);
         main.addView(empty);
@@ -216,7 +274,33 @@ final class Board extends Ui {
         render();
     }
 
+    void updateAlerts() {
+        if(alertButton==null || !monitor.enabled() || closed || host.locked()) return;
+        int n=monitor.active();
+        int color=n>0?RED:monitor.checking()?GOLD:MINT;
+        alertButton.removeAllViews();
+        add(alertButton,pad(symbol(Art.BELL,color,null),10,10),42,42,0);
+        alertCount.setText(String.valueOf(n));
+        alertCount.setTextColor(color);
+        alertButton.addView(alertCount);
+        alertButton.setPadding(0,0,dp(12),0);
+        alertButton.setContentDescription(s(R.string.alert_center));
+        alertButton.setTooltipText(s(R.string.alert_center));
+        press(alertButton,CARD,12,n>0?RED:BORDER,()->{
+            dismiss();
+            alerts=new AlertPanel(host,monitor);
+            overlay=alerts.show(490);
+        });
+        if(alerts!=null && overlay!=null && overlay.isShowing()) alerts.render();
+    }
+
     private ImageView settingsButton() {
+        if(host.kiosk) {
+            ImageView lock=symbol(Art.LOCK,GOLD,s(R.string.exit_kiosk));
+            press(lock,CARD,12,BORDER,host::lock);
+            lock.setTooltipText(s(R.string.exit_kiosk));
+            return pad(lock,12,12);
+        }
         ImageView v=symbol(Art.TILES,GOLD,s(R.string.settings));
         v.setTooltipText(s(R.string.settings));
         press(v,CARD,12,BORDER,this::settings);
@@ -305,12 +389,14 @@ final class Board extends Ui {
     }
 
     private void settings() {
+        if(host.kiosk || host.locked()) return;
         dismiss();
-        bar.hideKeyboard();
+        if(bar!=null) bar.hideKeyboard();
         overlay=new AppSettings(host,this,scope()).open();
     }
 
     private void sortFilter() {
+        if(host.kiosk || host.locked()) return;
         dismiss();
         List<Cluster.Item> items=data==null?Collections.emptyList():data.new Selection(selected,false).machines;
         overlay=new PanelOptions(host,store,scope()).sort(items,()->{
@@ -319,14 +405,17 @@ final class Board extends Ui {
     }
 
     private void customize(Cluster.Item g) {
-        if(g==null) return;
+        if(g==null || host.kiosk || host.locked()) return;
         dismiss();
-        bar.hideKeyboard();
+        if(bar!=null) bar.hideKeyboard();
         editor=new TileEditor(host,store,g,shown,()->{ if(!closed) guests(); });
         overlay=editor.show(436);
     }
 
-    void picked(android.net.Uri uri) { if(editor!=null) editor.picked(uri); }
+    void picked(android.net.Uri uri) {
+        if(hiddenEditor!=null) pendingUri=uri;
+        else if(editor!=null) editor.picked(uri);
+    }
 
     void forget(Cluster.Item item) {
         String file=store.customIcon(item.id());
@@ -335,7 +424,7 @@ final class Board extends Ui {
     }
 
     private void searchChanged() {
-        if(data==null) { bar.update(); return; }
+        if(data==null) { if(bar!=null) bar.update(); return; }
         // Explicit status filters override the legacy hide-stopped option.
         visible=data.new Selection(selected,prefs.getBoolean("hide",false) && deck.status!=Deck.Status.STOPPED);
         guests();
@@ -344,7 +433,7 @@ final class Board extends Ui {
 
     private void guests() {
         if(closed || dragging!=null || visible==null) return;
-        bar.update();
+        if(bar!=null) bar.update();
         if(deck.layout.manual()) deck.include(data.new Selection(selected,false).machines);
         shown=deck.select(visible.machines);
         int n=shown.size(), vms=0;
@@ -353,7 +442,7 @@ final class Board extends Ui {
         empty.setVisibility(n==0?View.VISIBLE:View.GONE);
         if(n==0) {
             empty.setText(s(deck.filtered()?R.string.no_matches:R.string.no_visible_vms_or_cts_check));
-            if(deck.filtered()) press(empty,PANEL,11,BORDER,()->{deck.clear();searchChanged();});
+            if(!host.kiosk && deck.filtered()) press(empty,PANEL,11,BORDER,()->{deck.clear();searchChanged();});
             else {empty.setBackground(null);empty.setOnClickListener(null);}
         }
         cells.clear();
@@ -506,6 +595,7 @@ final class Board extends Ui {
             tile.setTag(this);
             press(tile,CARD,17,BORDER,() -> open(bound));
             tile.setOnLongClickListener(v->{
+                if(host.kiosk || host.locked()) return true;
                 if(!deck.layout.manual()) { customize(bound); return true; }
                 dragging=bound.id();
                 boolean started=v.startDragAndDrop(android.content.ClipData.newPlainText("",""),
@@ -517,8 +607,8 @@ final class Board extends Ui {
             pad(tile,compact?11:deck.layout.size==2?19:15,compact?10:14);
             LinearLayout head=row();
             icon.setBackground(round(BG,11,0));
-            icon.setOnClickListener(v->customize(bound));
-            icon.setFocusable(true);
+            if(!host.kiosk) icon.setOnClickListener(v->customize(bound));
+            icon.setFocusable(!host.kiosk);
             add(head,pad(icon,8,8),42,42,0);
             gap(head,compact?7:10);
             LinearLayout label=col();
@@ -527,10 +617,11 @@ final class Board extends Ui {
             label.addView(sub);
             grow(head,label);
             press(star,CARD,12,0,()->{
+                if(host.kiosk || host.locked()) return;
                 store.star(bound.id(),!deck.starred(bound));
                 guests();
             });
-            add(head,pad(star,10,10),44,44,0);
+            if(!host.kiosk) add(head,pad(star,10,10),44,44,0);
             tile.addView(head);
             gap(tile,compact?5:10);
             LinearLayout info=row();
@@ -601,7 +692,7 @@ final class Board extends Ui {
             }
             String file=store.customIcon(g.id());
             if(changed || !Objects.equals(file,boundFile) || iconRevision!=store.iconRevision) {
-                icon.setContentDescription(s(R.string.edit_tile)+" · "+g.name);
+                icon.setContentDescription(host.kiosk?null:s(R.string.edit_tile)+" · "+g.name);
                 icon.setTag(null);
                 icon.setBackground(round(BG,11,0));
                 icon.setImageDrawable(new Art.Symbol(g.vm()?Art.SCREEN:Art.BOX,g.vm()?BLUE:MINT));
@@ -657,7 +748,7 @@ final class Board extends Ui {
     }
 
     private void open(Cluster.Item item) {
-        bar.hideKeyboard();
+        if(bar!=null) bar.hideKeyboard();
         dismiss();
         details=new Details(host,client,data,item,()->{
             if(item.host()) create(item.node);
@@ -684,6 +775,7 @@ final class Board extends Ui {
     }
 
     private boolean ready() {
+        if(host.kiosk || host.locked() || closed) return false;
         if(working || data==null || error!=null) {
             Toast.makeText(a,working?Lang.s(R.string.wait_for_the_previous_task_to):Lang.s(R.string.refresh_the_cluster_data_before_continuing),Toast.LENGTH_LONG).show();
             return false;
@@ -712,40 +804,47 @@ final class Board extends Ui {
     }
 
     void updateLabels() {
-        updateBadge.setVisibility(host.updates.available()?View.VISIBLE:View.GONE);
+        updateBadge.setVisibility(!host.kiosk && host.updates.available()?View.VISIBLE:View.GONE);
         if (updateButton!=null) host.updates.decorate(updateButton);
     }
 
     void menu() {
-        bar.hideKeyboard();
+        if(host.locked()) return;
+        if(bar!=null) bar.hideKeyboard();
         dismiss();
         LinearLayout menu=pad(col(),16,18);
         menu.setBackground(round(PANEL,18,BORDER));
         menu.addView(title(Lang.s(R.string.select_view)));
         gap(menu,8);
         menuOptions=col();
-        boolean compact=height()<390;
+        boolean compact=height()<465;
         if (compact) menu.addView(menuOptions);
         else {
             ScrollView menuScroll=new ScrollView(a);
             menuScroll.addView(menuOptions);
             // Reserve room for live node changes without moving the other controls.
             int rows=Math.max(4,1+(data==null?0:data.nodes.size()));
-            add(menu,menuScroll,FILL,Math.min(height()-276,rows*54),0);
+            add(menu,menuScroll,FILL,Math.min(height()-(host.vault.enabled()?335:276),rows*54),0);
         }
         drawOptions();
         gap(menu,10);
         line(menu);
         gap(menu,10);
-        updateButton=button("",false,() -> { dismiss(); host.updates.open(); });
-        updateLabels();
-        menu.addView(updateButton);
-        gap(menu,8);
-        TextView exit=button(Lang.s(R.string.sign_out),false,() -> host.logout(null));
-        exit.setTextColor(RED);
-        menu.addView(exit);
-        gap(menu,10);
-        menu.addView(single(small(client.origin)));
+        if(host.vault.enabled()) {
+            menu.addView(button(s(host.kiosk?R.string.exit_kiosk:R.string.lock_now),false,host::lock));
+            gap(menu,8);
+        }
+        if(!host.kiosk) {
+            updateButton=button("",false,() -> { dismiss(); host.updates.open(); });
+            updateLabels();
+            menu.addView(updateButton);
+            gap(menu,8);
+            TextView exit=button(Lang.s(R.string.sign_out),false,() -> host.logout(null));
+            exit.setTextColor(RED);
+            menu.addView(exit);
+            gap(menu,10);
+            menu.addView(single(small(client.origin)));
+        }
         if (compact) {
             ScrollView scroll=new ScrollView(a);
             scroll.addView(menu);

@@ -165,6 +165,8 @@ class Ui {
         d.setContentView(body);
         Window window = d.getWindow();
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        if(a instanceof MainActivity && ((MainActivity)a).vault.enabled())
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         window.setDimAmount(.64f);
         window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         if (bottomLeft) {

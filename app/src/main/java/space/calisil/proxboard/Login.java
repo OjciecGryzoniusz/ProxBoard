@@ -139,7 +139,7 @@ final class Login extends Ui {
         TextView forget=button(Lang.s(R.string.forget_certificate_fingerprint),false, () -> {
             try {
                 String origin=Address.normalize(url.getText().toString());
-                new AlertDialog.Builder(a).setTitle(Lang.s(R.string.forget_fingerprint))
+                pinDialog=new AlertDialog.Builder(a).setTitle(Lang.s(R.string.forget_fingerprint))
                     .setMessage(origin+Lang.s(R.string.verify_the_server_certificate_again_the))
                     .setNegativeButton(Lang.s(R.string.cancel),null)
                     .setPositiveButton(Lang.s(R.string.remove),(d,i) -> {

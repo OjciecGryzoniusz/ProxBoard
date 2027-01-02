@@ -1,35 +1,45 @@
-**ProxBoard 2.1.0 (build 7)** pozwala szybciej znaleźć kontener lub maszynę wirtualną i ustawić osobny układ kafelków dla całego klastra oraz każdego węzła.
+**ProxBoard 2.2.0 (build 8)** pozwala zostawić panel na wspólnym tablecie w trybie podglądu i otrzymywać powiadomienia o awariach.
 
-## Co się zmieniło od 2.0.0
+## Co się zmieniło od 2.1.0
 
-- **Wyszukiwarka i filtry.** Szukaj po nazwie, ID, węźle, typie, tagu PVE lub kategorii. Możesz łączyć słowa i pomijać polskie znaki. Filtry typu i stanu działają też w widoku ulubionych.
-- **Ulubione.** Gwiazdka na kafelku dodaje CT lub VM do ulubionych. Gwiazdka przy wyszukiwarce pokazuje tylko oznaczone usługi. Możesz też przypiąć je na początku listy.
-- **Sortowanie.** Wybierz ID, nazwę, węzeł, stan, obciążenie CPU, zajęty RAM, pojemność dysku lub czas pracy. W trybie ręcznym przeciągnij kafelek albo wpisz jego pozycję.
-- **Kategorie i ikony.** Dotknij ikony usługi, aby nadać kategorię lub wybrać obraz z urządzenia. Kafelki możesz grupować według kategorii.
-- **Personalizacja.** Wybierz jeden z trzech rozmiarów kafelków i zdecyduj, które odczyty pokazywać. Włącz czarne tło AMOLED i ustaw kolor akcentu z palety, kodu HEX lub systemu (Android 12+).
-- **Ustawienia w jednym miejscu.** Otwiera je wyłącznie ikona czterech kwadratów w prawym górnym rogu. Przycisk **Zapisz** zatwierdza zmiany w obu zakładkach — **Ogólne** i **Personalizacja**. W menu ☰ pozostają wybór widoku, aktualizacje i wylogowanie.
-- **Więcej miejsca na telefonie.** Dotknij nagłówka listy węzłów, aby ją zwinąć i odsłonić kafelki CT i VM.
+- **Kiosk** utrzymuje panel na pełnym ekranie i blokuje edycję. Wyjście przez kłódkę wymaga PIN-u lub biometrii. Opcjonalnie można poprosić Androida o przypięcie ekranu.
+- **Ochrona dostępu** pozwala ustawić PIN aplikacji i odblokowywanie biometrią. Po przejściu do tła aplikacja się blokuje. Możesz też wybrać **☰ → Zablokuj aplikację**.
+- **Zapamiętywanie sesji** pozwala wrócić do PVE po odblokowaniu, dopóki serwer akceptuje bilet. Aplikacja szyfruje zapisany bilet na urządzeniu. Nie zapisuje hasła do serwera.
+- **Alerty klastra** informują o utracie połączenia z API, niedostępnych węzłach i zatrzymanych ulubionych CT i VM. Możesz ustawić progi dla CPU, RAM i zajętości magazynów.
+- **Monitoring usług** sprawdza do ośmiu adresów HTTPS lub TCP. Dzwonek otwiera centrum alertów z czasami odpowiedzi i historią 50 ostatnich zdarzeń.
+- **Powiadomienia** informują o awarii i powrocie do normy. Wybierz, czy zgłosić problem po jednym, dwóch czy trzech kolejnych błędach.
 
-Układ, ikony, kategorie i ulubione są zapisywane lokalnie na urządzeniu. Zmiana wyglądu panelu nie modyfikuje konfiguracji Proxmoxa.
+Odczyty PVE działają przy widocznym panelu, również w kiosku. W tle Android może sprawdzać usługi HTTPS i TCP co około 15 minut. System może opóźniać te testy.
+
+## Jak włączyć nowe funkcje
+
+Dotknij **czterech kwadratów** w prawym górnym rogu. W zakładce **Ochrona** ustaw lokalny PIN i wybierz opcje kiosku. W zakładce **Alerty** włącz monitoring i ustaw progi. Zatwierdź przyciskiem **Zapisz**.
 
 ## Podstawowe funkcjonalności
 
-- Logowanie przez HTTPS z obsługą TOTP, automatyczne wykrywanie węzłów, kontenerów LXC i maszyn wirtualnych.
-- Monitoring CPU, RAM, dysków, magazynów i sieci oraz wykresy obciążenia.
-- Zarządzanie zasilaniem, edycja zasobów, tworzenie i usuwanie CT i VM oraz konfiguracja węzłów.
-- Polski i angielski interfejs, pełny ekran, blokada wygaszania i aktualizacje przez GitHub Releases.
+- Logowanie przez HTTPS z obsługą TOTP i automatyczne wykrywanie zasobów PVE.
+- Wykresy, wyszukiwarka, ulubione oraz osobne układy kafelków dla klastra i węzłów.
+- Sterowanie CT i VM, edycja zasobów, tworzenie i usuwanie gości oraz konfiguracja węzłów.
+- Polski i angielski interfejs oraz aktualizacje przez GitHub Releases.
 
 ## Instalacja i aktualizacja
 
-Pobierz **ProxBoard-2.1.0.apk** z sekcji **Assets** i otwórz plik na urządzeniu z Androidem 8.0 lub nowszym. Wersje 1.0.0 i 2.0.0 z tego projektu możesz zaktualizować bez odinstalowywania. Obok APK znajdziesz sumę SHA-256.
+Pobierz **ProxBoard-2.2.0.apk** z sekcji **Assets** i otwórz plik na urządzeniu z Androidem 8.0 lub nowszym. Wersje 1.0.0, 2.0.0 i 2.1.0 możesz zaktualizować bez odinstalowywania. Obok APK znajdziesz sumę SHA-256.
 
 ## Roadmap
 
-Planowane funkcje i kolejność mogą się zmienić.
+**Wydane**
 
-- **2.2.0** — tryb kiosku, PIN, biometria i zapamiętywanie sesji.
-- **2.3.0** — alerty i monitorowanie dostępności usług.
-- **2.4.0** — kopie zapasowe, migawki i historia zadań.
-- **2.5.0** — migracje oraz obsługa wielu klastrów.
+- **1.0.0** — podgląd klastra, węzłów, CT i VM.
+- **2.0.0** — zarządzanie CT i VM, ustawienia węzłów i obsługa języków PL/EN.
+- **2.1.0** — personalizacja, wyszukiwanie, ulubione, filtry i sortowanie.
+- **2.2.0** — kiosk, PIN, biometria i zapis sesji. W tej wersji znalazły się też alerty i monitoring usług planowane pierwotnie na 2.3.0.
 
-[Pełna lista zmian od 2.0.0](https://github.com/OjciecGryzoniusz/ProxBoard/compare/v2.0.0...v2.1.0)
+**Kolejne etapy**
+
+- **2.4.0** — kopie zapasowe, migawki CT i VM oraz historia zadań.
+- **2.5.0** — profile połączeń, obsługa wielu klastrów i migracje między węzłami.
+
+[Pełna roadmapa projektu](https://github.com/OjciecGryzoniusz/ProxBoard#roadmap)
+
+[Porównaj z 2.1.0](https://github.com/OjciecGryzoniusz/ProxBoard/compare/v2.1.0...v2.2.0)

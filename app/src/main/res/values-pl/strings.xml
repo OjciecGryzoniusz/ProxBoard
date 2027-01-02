@@ -546,4 +546,84 @@
     <string name="star_tile" formatted="false">"Dodaj do ulubionych"</string>
     <string name="tile_position" formatted="false">"POZYCJA NA LIŚCIE"</string>
     <string name="tab_general" formatted="false">"Ogólne"</string>
+    <string name="tab_protection" formatted="false">"Ochrona"</string>
+    <string name="tab_alerts" formatted="false">"Alerty"</string>
+    <string name="enable_pin" formatted="false">"Chroń aplikację PIN-em"</string>
+    <string name="lock_hint" formatted="false">"Ustaw PIN z 6–12 cyfr, aby korzystać z kiosku, biometrii i zapamiętywania sesji. Po przejściu do tła aplikacja się zablokuje. Zapamiętaj PIN. Jego reset wymaga wyczyszczenia danych aplikacji."</string>
+    <string name="current_pin" formatted="false">"Obecny PIN"</string>
+    <string name="current_pin_hint" formatted="false">"Obecny PIN jest potrzebny tylko do zmiany zabezpieczeń."</string>
+    <string name="change_pin" formatted="false">"Nowy PIN (opcjonalnie)"</string>
+    <string name="new_pin" formatted="false">"Nowy PIN"</string>
+    <string name="repeat_pin" formatted="false">"Powtórz PIN"</string>
+    <string name="use_biometrics" formatted="false">"Odblokuj biometrią"</string>
+    <string name="remember_session" formatted="false">"Zapamiętaj sesję PVE"</string>
+    <string name="no_sensor" formatted="false">"Brak dostępnej biometrii. Sprawdź ustawienia blokady ekranu w Androidzie."</string>
+    <string name="remember_hint" formatted="false">"Zapisz zaszyfrowany bilet na tym urządzeniu do wygaśnięcia sesji lub wylogowania. Hasło pozostaje niezapisane."</string>
+    <string name="kiosk_title" formatted="false">"TRYB KIOSKU"</string>
+    <string name="enter_kiosk" formatted="false">"Włącz kiosk po zapisaniu"</string>
+    <string name="kiosk_hint" formatted="false">"Pełny ekran i stały podgląd bez edycji. Aby wyjść, dotknij kłódki i potwierdź PIN-em lub biometrią."</string>
+    <string name="pin_screen" formatted="false">"Poproś Androida o przypięcie ekranu"</string>
+    <string name="pin_screen_hint" formatted="false">"Android może poprosić o zgodę. Bez przypięcia można przejść do innych aplikacji."</string>
+    <string name="pin_unavailable" formatted="false">"Nie udało się przypiąć ekranu. Panel działa w trybie podglądu."</string>
+    <string name="pin_digits" formatted="false">"PIN musi mieć od 6 do 12 cyfr."</string>
+    <string name="pin_mismatch" formatted="false">"Wpisane kody PIN są różne."</string>
+    <string name="remove_pin_hint" formatted="false">"Zapisanie wyłączy blokadę i usunie zapamiętaną sesję."</string>
+    <string name="key_error" formatted="false">"Nie udało się użyć klucza urządzenia. Sprawdź blokadę ekranu w Androidzie."</string>
+    <string name="pin_wrong" formatted="false">"Błędny PIN. Spróbuj ponownie."</string>
+    <string name="pin_wait" formatted="false">"Spróbuj ponownie za "</string>
+    <string name="lock_now" formatted="false">"Zablokuj aplikację"</string>
+    <string name="exit_kiosk" formatted="false">"Wyjdź z kiosku"</string>
+    <string name="return_kiosk" formatted="false">"Wróć do kiosku"</string>
+    <string name="kiosk_active" formatted="false">"Kiosk · Tylko podgląd"</string>
+    <string name="unlock_board" formatted="false">"Odblokuj ProxBoard"</string>
+    <string name="local_pin_hint" formatted="false">"Wpisz PIN aplikacji ustawiony na tym urządzeniu."</string>
+    <string name="enter_pin" formatted="false">"PIN aplikacji"</string>
+    <string name="unlock" formatted="false">"Odblokuj"</string>
+    <string name="use_pin" formatted="false">"Użyj PIN-u"</string>
+    <string name="bio_error" formatted="false">"Nie udało się potwierdzić tożsamości. Użyj PIN-u."</string>
+    <string name="touch_sensor" formatted="false">"Potwierdź tożsamość na urządzeniu."</string>
+    <string name="restoring" formatted="false">"Sprawdzanie sesji PVE…"</string>
+    <string name="restore_failed" formatted="false">"Nie można przywrócić sesji. Zaloguj się ponownie."</string>
+    <string name="session_save_error" formatted="false">"Nie udało się zapisać sesji. Sprawdź ustawienia ochrony."</string>
+    <string name="enable_alerts" formatted="false">"Monitoruj klaster i usługi"</string>
+    <string name="monitor_hint" formatted="false">"Dzwonek na panelu otwiera stan usług i historię alertów. Sprawdzamy cały klaster przy każdym odświeżeniu widocznego panelu, niezależnie od filtrów."</string>
+    <string name="node_offline_alert" formatted="false">"Niedostępny węzeł"</string>
+    <string name="star_alert" formatted="false">"Ulubiony CT lub VM nie działa"</string>
+    <string name="usage_limits" formatted="false">"PROGI WYKORZYSTANIA (%)"</string>
+    <string name="limits_hint" formatted="false">"Ustaw próg dla każdego węzła i magazynu. Wartość 0 wyłącza dany próg."</string>
+    <string name="limit_error" formatted="false">"Wpisz liczbę od 0 do 100."</string>
+    <string name="failures_needed" formatted="false">"KOLEJNE BŁĘDY DO ALARMU"</string>
+    <string name="confirm_hint" formatted="false">"Po tylu odczytach zgłosimy problem. Jeden poprawny odczyt kończy alarm."</string>
+    <string name="service_checks" formatted="false">"Usługi"</string>
+    <string name="target_hint" formatted="false">"Wpisz adres HTTPS, np. https://serwer/health, lub TCP, np. tcp://192.0.2.10:443. Nie podawaj haseł ani tokenów. Wybierz odstęp między testami."</string>
+    <string name="add_target" formatted="false">"+  Dodaj usługę"</string>
+    <string name="target_name" formatted="false">"Nazwa usługi"</string>
+    <string name="target_address" formatted="false">"Adres usługi"</string>
+    <string name="target_name_error" formatted="false">"Nadaj usłudze unikalną nazwę."</string>
+    <string name="target_error" formatted="false">"Użyj https://host/ścieżka lub tcp://host:port bez loginu, parametrów i kotwicy."</string>
+    <string name="remove_target" formatted="false">"Usuń usługę z listy"</string>
+    <string name="android_alerts" formatted="false">"Powiadomienia Androida"</string>
+    <string name="notify_denied" formatted="false">"Powiadomienia systemowe są wyłączone. Alerty nadal widać pod dzwonkiem."</string>
+    <string name="job_services" formatted="false">"Sprawdzaj usługi w tle"</string>
+    <string name="job_hint" formatted="false">"Dotyczy tylko usług HTTPS i TCP. Android planuje sprawdzenia co około 15 minut i może je opóźniać. Wylogowanie zatrzymuje testy."</string>
+    <string name="job_error" formatted="false">"Nie udało się zaplanować testów w tle."</string>
+    <string name="alert_center" formatted="false">"Centrum alertów"</string>
+    <string name="whole_view" formatted="false">"Cały klaster i monitorowane usługi"</string>
+    <string name="active_alarms" formatted="false">"Aktywne alerty"</string>
+    <string name="no_alerts" formatted="false">"Brak aktywnych alertów"</string>
+    <string name="pending_sample" formatted="false">"Oczekiwanie"</string>
+    <string name="checking_now" formatted="false">"Sprawdzanie…"</string>
+    <string name="probe_now" formatted="false">"Sprawdź teraz"</string>
+    <string name="alert_history" formatted="false">"Ostatnie zdarzenia"</string>
+    <string name="empty_history" formatted="false">"Tu pojawią się awarie i powroty do normy."</string>
+    <string name="new_alarms" formatted="false">"Nowe alerty · "</string>
+    <string name="recovered_count" formatted="false">"Rozwiązane · "</string>
+    <string name="problem" formatted="false">"Problem"</string>
+    <string name="recovered" formatted="false">"Przywrócono"</string>
+    <string name="pve_link" formatted="false">"Połączenie z API"</string>
+    <string name="watched_guest" formatted="false">"Stan ulubionego CT lub VM"</string>
+    <string name="probe_timeout" formatted="false">"Limit czasu"</string>
+    <string name="probe_failed" formatted="false">"Brak połączenia"</string>
+    <string name="check_pending" formatted="false">"Trwa potwierdzanie problemu"</string>
+    <string name="add_first" formatted="false">"Najpierw dodaj usługę do sprawdzania w tle."</string>
 </resources>

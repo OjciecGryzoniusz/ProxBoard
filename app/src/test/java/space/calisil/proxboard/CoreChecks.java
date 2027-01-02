@@ -304,7 +304,56 @@ public final class CoreChecks {
         view.size=2;
         check(view.columns(865)==1,"large");
     }
+    static void monitoring() {
+        check(!AccessRules.valid(null) && !AccessRules.valid("12345"),"reject short PIN");
+        check(AccessRules.valid("012345") && AccessRules.valid("012345678901"),"numeric PIN with leading zero");
+        check(!AccessRules.valid("1234567890123") && !AccessRules.valid("12345a"),"length and character check");
+        check(AccessRules.fresh(0) && !AccessRules.fresh(-1),"ticket clock rollback");
+        check(!AccessRules.fresh(7200000) && AccessRules.fresh(7199999),"ticket expiry");
+        check(AccessRules.penalty(4)==0 && AccessRules.penalty(5)==30000,"delay after five failures");
+        check(AccessRules.penalty(7)==60000 && AccessRules.penalty(70)==960000,"bounded backoff");
+        check(AccessRules.remaining(1001,1000)==1 && AccessRules.remaining(1000,1001)==0,"cooldown edge");
+        for(String bad:Arrays.asList("","file:///etc/config","http://host","https://user@host/",
+                "https://example.test/a?token=x","https://host/#frag","https://host:0",
+                "https://host:65536","https://bad host/","tcp://host","tcp://host:443/x","tcp://host:443?x",
+                "tcp://host:","tcp://host:65536","tcp://host:0","tcp://[::1]:-1","tcp://user:pass@host:80"))
+            rejects(()->new Watch.Target("Service",bad));
+        rejects(()->new Watch.Target(" ","https://host"));
+        check(!new Watch.Target("Health","https://example.test:8443/status").tcp,"HTTPS path");
+        check(new Watch.Target("TCP","tcp://[::1]:443").tcp,"TCP v6");
+        check(Watch.limit("100")==100 && Watch.limit(" 0 ")==0 && Watch.limit("")==0,"threshold edges");
+        for(String bad:Arrays.asList("-1","101","..","1.5")) rejects(()->Watch.limit(bad));
+        Watch.State initial=new Watch.State(0,false);
+        Watch.State pending=initial.next(true,2);
+        check(!pending.active && pending.failed==1,"first failure debounced");
+        check(!pending.next(false,2).next(true,2).active,"success breaks sequence");
+        Watch.State open=pending.next(true,2);
+        check(open.active && open.next(true,2).active,"remain active");
+        check(!open.next(false,2).active && open.next(false,2).failed==0,"recovery");
+        check(initial.next(true,1).active && !open.next(false,3).active,"one-sample mode");
+        Cluster c=new Cluster(Arrays.asList(node("a",2,.90,"online"),node("b",2,0,"online"),
+                node("z",1,1,"offline"),guest("a",101,false),guest("b",102,false),guest("z",103,false),
+                disk("a",true),disk("b",true),disk("z",false),disk("a",false)));
+        Watch.Rules r=new Watch.Rules();
+        Set<String> stars=new HashSet<>(Arrays.asList("qemu/101","qemu/103"));
+        check(Watch.cluster(r,c,stars).isEmpty(),"opt in only");
+        r.enabled=true;
+        check(Watch.cluster(r,null,stars).get(0).bad,"API unavailable");
+        r.favorites=true; r.disk=30; r.ram=50;
+        List<String> problems=new ArrayList<>();
+        for(Watch.Sample s:Watch.cluster(r,c,stars)) if(s.bad) problems.add(s.id());
+        check(problems.size()==7,"unique cluster alerts");
+        check(Collections.frequency(problems,"disk/shared")==1,"shared storage counted once");
+        check(problems.contains("disk/a / local") && problems.contains("cpu/a"),"inclusive limits");
+        check(problems.contains("ram/b") && !problems.contains("ram/z"),"ignore stale metrics");
+        check(problems.contains("guest/VM 101 · app") && !problems.contains("guest/VM 102 · app"),"favorite only");
+        check(problems.contains("node/z") && !problems.contains("guest/VM 103 · app"),"suppress dependent alarm");
+        r.nodes=r.favorites=false;r.ram=r.disk=r.cpu=0;
+        check(Watch.cluster(r,c,stars).size()==1,"only the API remains");
+    }
+
     public static void main(String[] args) {
+        monitoring();
         settingsAndDeletion();
         releases();
         dashboard();

@@ -47,7 +47,7 @@ final class Details extends Ui {
         body=pad(col(),2,5);
         scroll.addView(body);
         grow(wrap,scroll);
-        if(!item.host() || item.live()) {
+        if(!host.kiosk && (!item.host() || item.live())) {
             gap(wrap,8);
             if(item.host()) {
                 LinearLayout actions=row();

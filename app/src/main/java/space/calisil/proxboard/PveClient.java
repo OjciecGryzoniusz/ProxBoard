@@ -26,6 +26,29 @@ final class PveClient implements PveOps.Transport {
     private String account;
     String account() { return account; }
     private long issuedAt;
+    private volatile long issuedWall;
+    volatile boolean readOnly;
+
+    // Called only after local authentication. Keep the TLS pin inside the sealed record.
+    synchronized JSONObject snapshot() throws JSONException {
+        Session current=session;
+        if(closed || current==null) throw new IllegalStateException();
+        return new JSONObject().put("origin",origin).put("pin",pin).put("user",account)
+                .put("ticket",current.ticket).put("csrf",current.csrf).put("time",issuedWall);
+    }
+
+    long issued() { return issuedWall; }
+
+    static PveClient resume(JSONObject record) throws Exception {
+        PveClient c=new PveClient(record.getString("origin"),record.optString("pin",null));
+        c.account=record.getString("user");
+        c.issuedWall=record.getLong("time");
+        long age=System.currentTimeMillis()-c.issuedWall;
+        if(!AccessRules.fresh(age)) throw new HttpError(401);
+        c.issuedAt=System.nanoTime()-age*1000000L;
+        c.session=new Session(record.getString("ticket"),record.getString("csrf"));
+        return c;
+    }
     private volatile boolean closed;
 
     PveClient(String origin, String pin) {
@@ -72,8 +95,12 @@ final class PveClient implements PveOps.Transport {
         challenge = null;
         String csrf=data.isNull("CSRFPreventionToken")?"":data.optString("CSRFPreventionToken");
         if (csrf.contains("\n") || csrf.contains("\r")) throw new IOException(Lang.s(R.string.invalid_csrf_token));
-        session = new Session(value,csrf);
-        issuedAt = System.nanoTime();
+        synchronized(this) {
+            if(closed) throw new InterruptedIOException();
+            session = new Session(value,csrf);
+            issuedAt = System.nanoTime();
+            issuedWall = System.currentTimeMillis();
+        }
         return true;
     }
 
@@ -89,6 +116,7 @@ final class PveClient implements PveOps.Transport {
     public Object get(String path) throws Exception { return request("GET",path, null, true); }
 
     public Object write(String method,String path,java.util.Map<String,String> values) throws Exception {
+        if(readOnly) throw new HttpError(403);
         if ("DELETE".equals(method)) {
             if(!values.isEmpty() || !path.matches("/nodes/[a-zA-Z0-9][a-zA-Z0-9_.-]*/(?:qemu|lxc)/[1-9][0-9]{2,8}"))
                 throw new IllegalArgumentException(Lang.s(R.string.invalid_deletion_target));
@@ -101,7 +129,7 @@ final class PveClient implements PveOps.Transport {
         return request(method,path,form.toString(),true);
     }
 
-    void close() {
+    synchronized void close() {
         closed = true;
         session = null;
         challenge = null;

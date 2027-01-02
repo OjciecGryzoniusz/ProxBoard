@@ -534,6 +534,96 @@ public class Verify extends Instrumentation {
         checkCount(6);
         report("ALL EXTENDED TESTS PASSED");
     }
+    private void enterCode(String code)throws Exception {
+        type("PIN aplikacji",code);
+        hit("Odblokuj");
+    }
+    private void guardAndAlerts()throws Exception {
+        board=member(a,"board");
+        appSettings(false);
+        click("Alerty"); click("Monitoruj klaster i usługi"); click("1");
+        fill("CPU %","101");
+        click("Zapisz");
+        if(!w.isShowing()) throw new AssertionError("Invalid threshold saved");
+        fill("CPU %","20");
+        click("+  Dodaj usługę");
+        fill("Nazwa usługi","PVE · TCP");
+        fill("Adres usługi","tcp://127.0.0.1:8006");
+        click("Powiadomienia Androida");
+        click("Sprawdzaj usługi w tle");
+        click("Zapisz");
+        android.app.job.JobScheduler jobs=a.getSystemService(android.app.job.JobScheduler.class);
+        if(jobs.getPendingJob(2208)==null)throw new AssertionError("Periodic service job not scheduled");
+        report("Threshold validation and service configuration OK");
+        Thread.sleep(1800);
+        popup("Centrum alertów");
+        expect("PVE · TCP"); expect("Problem"); expect("orion");
+        expect("Dostępny");
+        close();
+        appSettings(false);click("Alerty");fill("CPU %","90");click("Zapisz");
+        Thread.sleep(1500);
+        popup("Centrum alertów");
+        expect("Przywrócono");expect("Brak aktywnych alertów");
+        close();
+        report("Real loopback TCP, incident and recovery OK");
+        appSettings(false);click("Ochrona");
+        click("Chroń aplikację PIN-em");
+        fill("Nowy PIN","039128");fill("Powtórz PIN","039129");
+        click("Zapisz");expect("Wpisane kody PIN są różne.");
+        fill("Powtórz PIN","039128");click("Zapamiętaj sesję PVE");click("Włącz kiosk po zapisaniu");
+        click("Zapisz");
+        if(w.isShowing())throw new AssertionError("Vault setup: "+labels(w.getWindow().getDecorView()));
+        waitView(TextView.class,"Kiosk · Tylko podgląd");
+        if(!((Boolean)member(member(board,"client"),"readOnly")))throw new AssertionError("API not read-only");
+        if(exact(a.getWindow().getDecorView(),"Ustawienia",true)!=null)throw new AssertionError("Settings visible");
+        runOnMainSync(a::onBackPressed);
+        w=(Dialog)member(board,"overlay");
+        absent("Wyloguj się");absent("Aktualizacje");expect("Wyjdź z kiosku");close();
+        grid=waitView(GridView.class,null);
+        runOnMainSync(()->grid.performItemClick(grid.getChildAt(0),0,grid.getItemIdAtPosition(0)));
+        w=(Dialog)member(member(board,"details"),"dialog");
+        absent("Zarządzaj CT");absent("Zarządzaj VM");close();
+        hit("Wyjdź z kiosku");
+        enterCode("444444");
+        waitView(TextView.class,"Błędny PIN");
+        hit("Wróć do kiosku");
+        hit("Wyjdź z kiosku");enterCode("039128");
+        waitView(TextView.class,"immich");
+        control("Ustawienia");
+        if(((Boolean)member(member(board,"client"),"readOnly")))throw new AssertionError("API still restricted");
+        report("Kiosk, invalid PIN, cancellation, read-only details and unlock OK");
+        SharedPreferences local=a.getSharedPreferences("access",0);
+        String saved=local.getAll().toString();
+        if(!local.contains("box") || !local.contains("iv") || saved.contains("PVE:viewer:fixture") ||
+                saved.contains("039128") || saved.contains("dummy") || saved.contains("viewer@lab"))
+            throw new AssertionError("Unsafe session storage");
+        runOnMainSync(a::onBackPressed);
+        w=(Dialog)member(board,"overlay");click("Zablokuj aplikację");
+        waitView(TextView.class,"Odblokuj ProxBoard");
+        report("ALL PROTECTION TESTS PASSED");
+    }
+    private void restoreSession(Context c)throws Exception {
+        Intent main=new Intent().setClassName(c,"space.calisil.proxboard.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        a=startActivitySync(main);
+        waitView(TextView.class,"Odblokuj ProxBoard");
+        if(member(a,"board")!=null)throw new AssertionError("Session opened before unlocking");
+        enterCode("039128");
+        waitView(TextView.class,"immich");
+        board=member(a,"board");
+        report("Session restored and validated after cold start");
+        appSettings(false);click("Ochrona");click("Chroń aplikację PIN-em");
+        fill("Obecny PIN","111111");click("Zapisz");expect("Błędny PIN. Spróbuj ponownie.");
+        click("Anuluj");
+        runOnMainSync(a::onBackPressed);
+        w=(Dialog)member(board,"overlay");click("Wyloguj się");
+        waitView(TextView.class,"Połącz z Proxmoxem");
+        SharedPreferences local=c.getSharedPreferences("access",0);
+        if(local.contains("box") || local.contains("iv") || c.getSharedPreferences("board",0).contains("watch_profile"))
+            throw new AssertionError("Sign-out did not clear session and job");
+        if(c.getSystemService(android.app.job.JobScheduler.class).getPendingJob(2208)!=null)
+            throw new AssertionError("Periodic job still scheduled");
+        report("ALL SESSION TESTS PASSED");
+    }
     @Override public void onStart(){
         try{
             Context c=getTargetContext();
@@ -542,6 +632,12 @@ public class Verify extends Instrumentation {
                 throw new AssertionError("Expected fixture certificate fingerprint");
             if(c.getResources().getConfiguration().screenWidthDp<740)
                 throw new AssertionError("Use a tablet AVD in landscape mode (at least 740 dp wide).");
+            if("3".equals(opts.getString("extended"))) {
+                restoreSession(c);
+                runOnMainSync(a::finish);
+                finish(Activity.RESULT_OK,new Bundle());
+                return;
+            }
             c.getSharedPreferences("board",0).edit().remove("language").putString("pin:https://127.0.0.1:8006",pin)
                     .putBoolean("hide",false).putBoolean("icons",false).putInt("seconds",10).commit();
             Intent main=new Intent().setClassName(c,"space.calisil.proxboard.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -569,7 +665,8 @@ public class Verify extends Instrumentation {
             press("Potwierdź");
             waitView(TextView.class,"immich");
             waitView(TextView.class,"orion");
-            if("1".equals(opts.getString("extended")))extended();else test();
+            if("2".equals(opts.getString("extended")))guardAndAlerts();
+            else if("1".equals(opts.getString("extended")))extended();else test();
             runOnMainSync(a::finish);
             finish(Activity.RESULT_OK,new Bundle());
         } catch(Throwable t) {

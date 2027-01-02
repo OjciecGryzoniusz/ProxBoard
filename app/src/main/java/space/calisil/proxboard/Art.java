@@ -10,7 +10,7 @@ import static space.calisil.proxboard.Ui.*;
 
 final class Art {
     static final int SERVER=1, MENU=2, REFRESH=3, CLOSE=4, CHEVRON=5, BOX=6, SCREEN=7, SETTINGS=8,
-            SEARCH=9, STAR=10, MARKED=11, TILES=12;
+            SEARCH=9, STAR=10, MARKED=11, TILES=12, LOCK=13, BELL=14;
 
     static final class Symbol extends Drawable {
         final int type;
@@ -81,6 +81,21 @@ final class Art {
                     star.close();
                     if(type==MARKED) p.setStyle(Paint.Style.FILL_AND_STROKE);
                     c.drawPath(star,p);
+                    break;
+                case LOCK:
+                    c.drawRoundRect(4,10,20,21,3,3,p);
+                    c.drawArc(7,2,17,13,180,180,false,p);
+                    c.drawLine(7,7,7,10,p); c.drawLine(17,7,17,10,p);
+                    c.drawLine(12,14,12,17,p);
+                    break;
+                case BELL:
+                    Path bell=new Path();
+                    bell.moveTo(4,17); bell.quadTo(6,15,6,10);
+                    bell.cubicTo(6,1,18,1,18,10);
+                    bell.quadTo(18,15,20,17); bell.close();
+                    c.drawPath(bell,p);
+                    c.drawLine(12,2,12,3,p);
+                    c.drawArc(9,16,15,22,32,116,false,p);
                     break;
                 case TILES:
                     for(int x:new int[]{3,14}) for(int y:new int[]{3,14})

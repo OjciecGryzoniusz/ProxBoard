@@ -23,7 +23,8 @@ final class TileEditor extends PanelDialog {
     private final Switch star;
     private final TextView choose,reset;
     private Bitmap selected;
-    private boolean changed, pending, reading;
+    private boolean changed, reading;
+    boolean pending;
 
     TileEditor(MainActivity host,TileStore store,Cluster.Item item,List<Cluster.Item> shown,Runnable done) {
         super(host,s(R.string.edit_tile),item.label()+"   ·   "+item.name);

@@ -12,7 +12,9 @@ import static space.calisil.proxboard.Lang.s;
 
 /** One settings window. Changing tabs does not apply or discard edits. */
 final class AppSettings extends PanelDialog {
-    private final Board board;
+    final Board board;
+    private final AlertOptions alerts;
+    private final Protection security;
     private final TileStore store;
     private final Deck.Layout layout;
     private final SharedPreferences prefs;
@@ -31,7 +33,10 @@ final class AppSettings extends PanelDialog {
 
         LinearLayout navigation=col();
         frame.addView(navigation,frame.indexOfChild(scroll));
-        tabs=new Choices(navigation,0,2,s(R.string.tab_general),s(R.string.personalize));
+        tabs=new Choices(navigation,0,width()>=570?4:2,s(R.string.tab_general),s(R.string.personalize),
+                s(R.string.tab_protection),s(R.string.tab_alerts));
+        security=new Protection(this);
+        alerts=new AlertOptions(this,board.monitor.book);
         gap(navigation,4);
 
         gap(general,12);
@@ -133,25 +138,24 @@ final class AppSettings extends PanelDialog {
             hex.setText(hex(DEFAULT_ACCENT));
         };
         TextView secondary=button(s(R.string.cancel),false,()->{
-            if(tabs.index==0) window.dismiss();
+            if(tabs.index!=1) window.dismiss();
             else defaults.run();
         });
         grow(actions,secondary);
         tabs.changed=index->{
-            if(hex.hasFocus()) {
-                a.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(hex.getWindowToken(),0);
-                hex.clearFocus();
-            }
+            if(frame.getWindowToken()!=null)
+                a.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(frame.getWindowToken(),0);
             frame.requestFocus();
             scroll.removeAllViews();
-            scroll.addView(index==0?general:body);
+            scroll.addView(index==0?general:index==1?body:index==2?security.page:alerts.page);
             scroll.scrollTo(0,0);
-            secondary.setText(s(index==0?R.string.cancel:R.string.panel_defaults));
+            if(window!=null) secureTab(index);
+            secondary.setText(s(index!=1?R.string.cancel:R.string.panel_defaults));
         };
         tabs.select(0);
         action(s(R.string.save),true,()->{
             boolean languageChanged=Lang.english()!=language.equals("en");
-            if(languageChanged && board.working) {
+            if((languageChanged || security.startKiosk()) && board.working) {
                 Toast.makeText(a,s(R.string.wait_for_the_previous_task_to),Toast.LENGTH_LONG).show();
                 return;
             }
@@ -163,6 +167,9 @@ final class AppSettings extends PanelDialog {
                 hex.requestFocus();
                 return;
             }
+            Watch.Rules rules=alerts.draft();
+            if(rules==null) { tabs.select(3); return; }
+            if(!security.apply()) { tabs.select(2); return; }
             layout.size=size.index;
             layout.fields=0;
             for(int i=0;i<bits.length;i++) if(fields[i].isChecked()) layout.fields|=bits[i];
@@ -176,15 +183,24 @@ final class AppSettings extends PanelDialog {
                     .putInt("accent",color==0?DEFAULT_ACCENT:color).apply();
             Ui.appearance(host);
             window.dismiss();
-            board.settingsSaved(language,refresh);
+            board.monitor.configure(rules);
+            board.settingsSaved(language,refresh || rules.enabled);
+            if(security.startKiosk()) host.enterKiosk(security.pinScreen.isChecked());
+            board.monitor.start();
         });
-        show(462);
+        show(540);
+        window.setOnDismissListener(ignored->security.erase());
         window.setOnKeyListener((dialog,key,event)->{
             if(key!=KeyEvent.KEYCODE_BACK || tabs.index==0) return false;
             if(event.getAction()==KeyEvent.ACTION_UP && !event.isCanceled()) tabs.select(0);
             return true;
         });
         return window;
+    }
+
+    private void secureTab(int tab) {
+        if(tab==2 || host.vault.enabled() || security.enabled.isChecked()) window.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else window.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
     }
 
     private static void accentInputs(boolean dynamic,View... controls) {

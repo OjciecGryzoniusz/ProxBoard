@@ -65,3 +65,39 @@ jobs:
           gh release create "v$VERSION" "ProxBoard-$VERSION.apk" "ProxBoard-$VERSION.apk.sha256" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "ProxBoard $VERSION" --notes-file docs/zmiany.md
+      - name: Refresh the roadmap in the three previous release notes
+        if: env.VERSION == '2.2.0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+
+          # Only replace the reviewed roadmap sections. Preserve manual edits on reruns.
+          sections = {
+              "v1.0.0": ("eebbd9c50fb4fdfa83806b697ebe779f76554a67e76c38df803085bc4baf9128", "ProxBoard jest niezależnym projektem"),
+              "v2.0.0": ("3fbdea6a8f45ced0adee2a449d1ff431eba953d0acbc191a01b66e9cb04ea5a7", ""),
+              "v2.1.0": ("e4549cc0e273827e7a1716349660fbf3567847f466c83526e024dcc15869c479", "[Pełna lista zmian"),
+          }
+          api = "repos/" + os.environ["GITHUB_REPOSITORY"] + "/releases/"
+          notes = Path("docs/zmiany.md").read_text(encoding="utf-8")
+          roadmap = notes[notes.index("## Roadmap"):notes.index("[Porównaj z 2.1.0]")].strip()
+          for tag, (digest, footer) in sections.items():
+              release = json.loads(subprocess.check_output(["gh", "api", api + "tags/" + tag]))
+              if release["tag_name"] != tag or release["draft"] or release["prerelease"]:
+                  raise SystemExit("Unexpected release for " + tag)
+              original = release["body"]
+              body = original.replace("\r\n", "\n")
+              if roadmap in body:
+                  continue
+              if hashlib.sha256(body.strip().encode()).hexdigest() != digest:
+                  raise SystemExit("Review changed notes before editing " + tag)
+              start = body.index("## Roadmap")
+              end = body.index(footer, start) if footer else len(body.rstrip())
+              updated = body[:start] + roadmap + ("\n\n" if footer else "") + body[end:]
+              if "\r\n" in original:
+                  updated = updated.replace("\n", "\r\n")
+              subprocess.run(["gh", "api", "--method", "PATCH", api + str(release["id"]), "--input", "-", "--silent"],
+                             input=json.dumps({"body": updated, "make_latest": "false"}).encode(), check=True)
+          PY
