@@ -1,0 +1,65 @@
+name: Synchronize ProxBoard roadmap in released versions
+on:
+  push:
+    branches: [main]
+    paths: ['docs/zmiany.md']
+
+permissions:
+  contents: write
+
+jobs:
+  roadmap:
+    if: github.repository == 'OjciecGryzoniusz/ProxBoard' && github.event.before == 'e38e0742d6d6f4a560e425e5de667944185ac41f'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Update the three planned milestones in four published descriptions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+
+          releases = {
+              "v1.0.0": (504649177, "253c3f9fda136f48edc9527110ceeec3c51e0dd9a54bbe317cc03644cec597b5"),
+              "v2.0.0": (505496398, "722619959f63f3d773e73faff2995abfcf5baacaaa4d00ba09642bbb6aef7c85"),
+              "v2.1.0": (506994166, "f705f9e19d57a6cfabf78dddd24ba085f2e2739c92562c9b4dcb4490f2a04168"),
+              "v2.2.0": (507461630, "a788ec48e5fd4569b955925824c4adf4f6e850536000cc77bb2601db6cc54afd"),
+          }
+          api = "repos/" + os.environ["GITHUB_REPOSITORY"] + "/releases/"
+          def fetch(path):
+              return json.loads(subprocess.check_output(["gh", "api", api + path]))
+
+          latest = fetch("latest")["tag_name"]
+          if latest != "v2.2.0":
+              raise SystemExit("Latest release has changed")
+
+          previous = "- **2.4.0** — kopie zapasowe, migawki CT i VM oraz historia zadań.\n- **2.5.0** — profile połączeń, obsługa wielu klastrów i migracje między węzłami."
+          planned = "- **2.4.0** — wbudowany terminal i konsola noVNC.\n- **2.5.0** — kopie zapasowe, migawki CT i VM oraz historia zadań.\n- **3.0.0** — profile połączeń, obsługa wielu klastrów i migracje między węzłami."
+          changes = {}
+          for tag, (release_id, digest) in releases.items():
+              release = fetch("tags/" + tag)
+              if (release["id"] != release_id or release["tag_name"] != tag or release["draft"]
+                      or release["prerelease"] or release.get("immutable")):
+                  raise SystemExit("Unexpected release for " + tag)
+              body = release["body"]
+              eol = "\r\n" if "\r\n" in body else "\n"
+              old = previous.replace("\n", eol)
+              new = planned.replace("\n", eol)
+              if new in body and old not in body:
+                  continue
+              if body.count(old) != 1 or hashlib.sha256(body.encode()).hexdigest() != digest:
+                  raise SystemExit("Review changed notes before editing " + tag)
+              changes[tag] = (body, body.replace(old, new, 1))
+
+          for tag, (original, updated) in changes.items():
+              path = str(releases[tag][0])
+              if fetch(path)["body"] != original:
+                  raise SystemExit("Notes changed for " + tag)
+              payload = {"body": updated, "make_latest": "true" if tag == latest else "false"}
+              response = subprocess.check_output(["gh", "api", "--method", "PATCH", api + path, "--input", "-"],
+                                                 input=json.dumps(payload).encode())
+              if json.loads(response)["body"] != updated:
+                  raise SystemExit("Verification failed for " + tag)
+              print("Updated " + tag)
+          PY

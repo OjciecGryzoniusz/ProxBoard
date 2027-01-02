@@ -83,8 +83,9 @@ ProxBoard zapamiętuje układ i sortowanie oddzielnie dla klastra i każdego wę
 
 **Kolejne etapy**
 
-- **2.4.0** — kopie zapasowe, migawki CT i VM oraz historia zadań.
-- **2.5.0** — profile połączeń, obsługa wielu klastrów i migracje między węzłami.
+- **2.4.0** — wbudowany terminal i konsola noVNC.
+- **2.5.0** — kopie zapasowe, migawki CT i VM oraz historia zadań.
+- **3.0.0** — profile połączeń, obsługa wielu klastrów i migracje między węzłami.
 
 ### Dalsze propozycje
 
@@ -92,7 +93,6 @@ Zakres, kolejność i terminy mogą się zmienić.
 
 | Wersja | Kierunek rozwoju |
 | --- | --- |
-| 3.0.0 | Wbudowany terminal i konsola noVNC |
 | 3.1.0 | Agent do zbierania danych sprzętowych i zaawansowane statystyki |
 | 3.2.0 | Monitorowanie zużycia energii i integracja z Home Assistant |
 | 3.3.0 | Interaktywna mapa infrastruktury |

@@ -37,8 +37,9 @@ Pobierz **ProxBoard-2.2.0.apk** z sekcji **Assets** i otwórz plik na urządzeni
 
 **Kolejne etapy**
 
-- **2.4.0** — kopie zapasowe, migawki CT i VM oraz historia zadań.
-- **2.5.0** — profile połączeń, obsługa wielu klastrów i migracje między węzłami.
+- **2.4.0** — wbudowany terminal i konsola noVNC.
+- **2.5.0** — kopie zapasowe, migawki CT i VM oraz historia zadań.
+- **3.0.0** — profile połączeń, obsługa wielu klastrów i migracje między węzłami.
 
 [Pełna roadmapa projektu](https://github.com/OjciecGryzoniusz/ProxBoard#roadmap)
 
